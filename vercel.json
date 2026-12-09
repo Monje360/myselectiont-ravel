@@ -1,0 +1,10 @@
+{
+ "cleanUrls": false,
+ "trailingSlash": true,
+ "rewrites": [
+  {
+   "source": "/((?!img/|w/|v/|data\\.json|sitemap\\.xml|robots\\.txt).*)",
+   "destination": "/index.html"
+  }
+ ]
+}

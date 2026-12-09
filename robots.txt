@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://myselection-web.vercel.app/sitemap.xml
