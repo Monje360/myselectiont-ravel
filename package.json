@@ -1,0 +1,16 @@
+{
+  "name": "myselection-web",
+  "private": true,
+  "type": "module",
+  "description": "Web de My Selection Travel con viajes de Nego.Planet y formularios conectados",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "nego:test": "node scripts/nego-test.js"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1",
+    "node-html-parser": "^9.0.17"
+  }
+}

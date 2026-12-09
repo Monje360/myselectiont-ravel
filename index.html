@@ -1410,7 +1410,7 @@ $$('#drawer a:not([data-tab]):not([data-search])').forEach(a=>a.addEventListener
 
 /* ================= WEB COMPLETA: datos y rutas ================= */
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const W=n=>n?('/w/'+n):'/img/hero.webp';
+const W=n=>n?(/^https?:\/\//.test(n)?n:'/w/'+n):'/img/hero.webp';
 let D=null;const RI={};const CI={};
 const REG_IMG={'oriente-y-turquia':'/img/capadocia.webp','sur-de-africa':'/img/kenia.webp','pacifico-e-indico':'/img/maldivas.webp','asia-oriental-e-indochina':'/img/japon_bg.webp','sudeste-asiatico':'/img/tailandia.webp','norte-america':'/img/nuevayork.webp','america-central-y-caribe':'/img/caribe.webp','america-latina':'/img/peru.webp','europa-norte':'/img/auroras.webp','europa-central':'/img/tren_cervino.webp','europa-mediterranea':'/img/amalfi.webp','subcontinente-indio':'/w/h_india.webp'};
 const SUB_IMG={'luna-de-miel-relax':'/img/maldivas.webp','luna-de-miel-aventuras':'/img/safari_tienda.webp','luna-de-miel-urban-tour':'/w/s_luna_urban.webp','luna-de-miel-sensaciones':'/img/luna_oia.webp','cruceros-magicos-aventuras':'/w/s_cru_aventuras.webp','cruceros-magicos-relajantes':'/img/caribe.webp','cruceros-magicos-fluviales':'/w/s_cru_fluviales.webp','lujo-en-tren-por-espana':'/img/tren_viaducto.webp','lujo-en-tren-por-europa':'/img/tren_nieve.webp','parques-tematicos-disney':'/w/s_disney.webp','parques-tematicos-universal':'/w/t_parques.webp','parques-tematicos-diversion-y-fantasia':'/w/s_diversion.webp'};
@@ -1461,7 +1461,7 @@ const R={
   ${HOT[k]?hotelsBlock(HOT[k]):''}
   ${c.v.length?`<section class="wrap sec2" id="viajes-pais" style="padding-top:20px"><div class="sh"><h2>Viajes a ${esc(c.t)}</h2><p>Salidas, días y precio desde. Pídenos cualquiera adaptado a vuestras fechas.</p></div><div class="cards">${c.v.map(vcard).join('')}</div></section>`:''}
   ${sib.length?`<section class="sec2" style="padding-top:20px"><div class="wrap sh"><h2>Más en ${esc(rName(c.r))}</h2></div><div class="tiles">${sib.map(x=>tile('p-'+x,cImg(x),D.C[x].t)).join('')}</div></section>`:''}${band('¿Te imaginas en '+esc(c.t)+'?','Dinos fechas, cuántos sois y qué os apetece, y lo preparamos todo.')}`},
- v(k){const v=D.V[k];if(!v)return notfound();const c=v.c&&D.C[v.c];
+ v(k){k=vKey(k);const v=D.V[k];if(!v)return notfound();const c=v.c&&D.C[v.c];
   const it=v.s.find(s=>/itinerario/i.test(s.t)),inc=v.s.find(s=>/incluye/i.test(s.t)),pr=v.s.find(s=>/precio/i.test(s.t)),oth=v.s.filter(s=>![it,inc,pr].includes(s));
   let days=[];if(it){let cur=null;it.b.forEach(b=>{if((b.t==='h2'||b.t==='h3')&&/^d[ií]a/i.test(b.h)){cur={h:b.h,x:[]};days.push(cur)}else if(cur)cur.x.push(b);else days.push({h:'',x:[b]})})}
   const rel=(c?c.v:Object.keys(D.V).filter(x=>D.V[x].r===v.r)).filter(x=>x!==k).slice(0,3);
@@ -1620,7 +1620,24 @@ function route(){
 addEventListener('hashchange',()=>{const k=location.hash.slice(1);if(HOMEA.includes(k)&&location.pathname==='/')return;route()});
 linkify(document);
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(n=>{if(n.nodeType===1)linkify(n)})}).observe(document.body,{childList:true,subtree:true});
-fetch('/data.json').then(r=>r.json()).then(j=>{D=j;D.R.forEach(r=>RI[r.s]=r);menus();linkify(document);if(fromPath())route()}).catch(()=>{});
+/* si un programa cambia de temporada (p. ej. -2026-27 a -2027-28) se abre la versión vigente */
+const vBase=k=>k.replace(/-?\d{2,4}(-\d{2,4})?$/,'');function vKey(k){if(!D||!D.V||D.V[k])return k;const b=vBase(k);return Object.keys(D.V).find(x=>vBase(x)===b)||k}
+/* ===== viajes en vivo de Nego.Planet (api/nego). Si no responde, se usan los de data.json ===== */
+const NEGO_ALIAS={'emiratos-arabes-unidos':'emiratos-arabes','holanda':'paises-bajos','polinesia':'polinesia-francesa','reino-unido':'gran-bretana','ee-uu-2':'eeuu-este'};
+const NEGO_LOC=[[/norte de [aá]frica/i,'oriente-y-turquia'],[/oriente medio/i,'oriente-y-turquia'],[/[ií]ndico|islas ex[oó]ticas|ocean[ií]a/i,'pacifico-e-indico'],[/[aá]frica/i,'sur-de-africa'],[/extremo oriente|asia central/i,'asia-oriental-e-indochina'],[/sudeste asi[aá]tico/i,'sudeste-asiatico'],[/sub-?continente indio/i,'subcontinente-indio'],[/norteam[eé]rica/i,'norte-america'],[/centroam[eé]rica/i,'america-central-y-caribe'],[/sudam[eé]rica/i,'america-latina'],[/b[aá]lticos|n[oó]rdicos/i,'europa-norte'],[/europa/i,'europa-central']];
+function negoMerge(j){
+ const old=D.V,base=k=>k.replace(/-?\d{2,4}(-\d{2,4})?$/,'');const oldC={};Object.keys(old).forEach(k=>{if(old[k].c)oldC[base(k)]=old[k].c});
+ const V={};
+ Object.entries(j.V).forEach(([k,v])=>{
+  let c=NEGO_ALIAS[v.nd]||v.nd;if(oldC[base(k)])c=oldC[base(k)];if(!D.C[c])c=null;
+  let r=c?D.C[c].r:null;if(!r){const m=NEGO_LOC.find(([re])=>re.test(v.nl||''));r=m?m[1]:'europa-central'}
+  V[k]={t:v.t,ex:v.ex,pr:v.pr,d:v.d,img:v.img,c,r,s:v.s};
+ });
+ D.V=V;Object.keys(D.C).forEach(c=>D.C[c].v=[]);Object.entries(V).forEach(([k,v])=>{if(v.c)D.C[v.c].v.push(k)});
+}
+const negoP=fetch('/api/nego/').then(r=>r.ok?r.json():null).catch(()=>null);
+const negoT=new Promise(res=>setTimeout(()=>res(null),4500));
+fetch('/data.json').then(r=>r.json()).then(async j=>{D=j;const n=await Promise.race([negoP,negoT]);if(n&&n.V&&Object.keys(n.V).length>20){try{negoMerge(n)}catch(e){D=j}}D.R.forEach(r=>RI[r.s]=r);menus();linkify(document);if(fromPath())route()}).catch(()=>{});
 if(fromPath())route();
 
 /* ===== recursos creativos ===== */

@@ -3,8 +3,11 @@
  "trailingSlash": true,
  "rewrites": [
   {
-   "source": "/((?!img/|w/|v/|data\\.json|sitemap\\.xml|robots\\.txt).*)",
+   "source": "/((?!api/|img/|w/|v/|data\\.json|sitemap\\.xml|robots\\.txt).*)",
    "destination": "/index.html"
   }
+ ],
+ "crons": [
+  { "path": "/api/nego/", "schedule": "0 4 * * *" }
  ]
 }
