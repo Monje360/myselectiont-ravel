@@ -8,6 +8,26 @@
   }
  ],
  "crons": [
-  { "path": "/api/nego/", "schedule": "0 4 * * *" }
+  {
+   "path": "/api/nego/",
+   "schedule": "0 4 * * *"
+  }
+ ],
+ "headers": [
+  {
+   "source": "/(.*)",
+   "has": [
+    {
+     "type": "host",
+     "value": "(.*)\\.vercel\\.app"
+    }
+   ],
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex, nofollow"
+    }
+   ]
+  }
  ]
 }
