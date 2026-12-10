@@ -4,7 +4,7 @@
  "rewrites": [
   {
    "source": "/nego.json",
-   "destination": "https://yvqccwceliuv0f8ff.public.blob.vercel-storage.com/nego/catalogo.json"
+   "destination": "https://yvqcwceliuv0f8ff.public.blob.vercel-storage.com/nego/catalogo.json"
   },
   {
    "source": "/((?!api/|img/|w/|v/|data\\.json|nego\\.json|sitemap\\.xml|robots\\.txt).*)",
