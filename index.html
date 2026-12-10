@@ -1647,7 +1647,7 @@ async function lead(tipo,form,extra){
  }
 }
 /* si un programa cambia de temporada (p. ej. -2026-27 a -2027-28) se abre la versión vigente */
-const vBase=k=>k.replace(/-?\d{2,4}(-\d{2,4})?$/,'');function vKey(k){if(!D||!D.V||D.V[k])return k;const b=vBase(k);return Object.keys(D.V).find(x=>vBase(x)===b)||k}
+const vBase=k=>k.replace(/-?\d{2,4}(-\d{2,4})?$/,'');function vKey(k){if(!D||!D.V||D.V[k])return k;if(D.VALIAS&&D.VALIAS[k]&&D.V[D.VALIAS[k]])return D.VALIAS[k];const b=vBase(k);return Object.keys(D.V).find(x=>vBase(x)===b)||k}
 /* ===== viajes en vivo de Nego.Planet (api/nego). Si no responde, se usan los de data.json ===== */
 const NEGO_ALIAS={'emiratos-arabes-unidos':'emiratos-arabes','holanda':'paises-bajos','polinesia':'polinesia-francesa','reino-unido':'gran-bretana','ee-uu-2':'eeuu-este'};
 const NEGO_LOC=[[/norte de [aá]frica/i,'oriente-y-turquia'],[/oriente medio/i,'oriente-y-turquia'],[/[ií]ndico|islas ex[oó]ticas|ocean[ií]a/i,'pacifico-e-indico'],[/[aá]frica/i,'sur-de-africa'],[/extremo oriente|asia central/i,'asia-oriental-e-indochina'],[/sudeste asi[aá]tico/i,'sudeste-asiatico'],[/sub-?continente indio/i,'subcontinente-indio'],[/norteam[eé]rica/i,'norte-america'],[/centroam[eé]rica/i,'america-central-y-caribe'],[/sudam[eé]rica/i,'america-latina'],[/b[aá]lticos|n[oó]rdicos/i,'europa-norte'],[/europa/i,'europa-central']];
@@ -1659,11 +1659,30 @@ function negoMerge(j){
   let r=c?D.C[c].r:null;if(!r){const m=NEGO_LOC.find(([re])=>re.test(v.nl||''));r=m?m[1]:'europa-central'}
   V[k]={t:v.t,ex:v.ex,pr:v.pr,d:v.d,img:v.img,c,r,s:v.s};
  });
+ /* Nego publica cada temporada como un programa aparte (p. ej. 2026-27 y 2027-28): se queda la más reciente */
+ const nrm=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+ const season=(k,v)=>{const m=(k+' '+v.t).match(/20\d\d/g);return m?Math.max(...m.map(Number)):0};
+ const groups={},alias={};
+ Object.entries(V).forEach(([k,v])=>{if(!season(k,v))return;const nd=(j.V[k]&&j.V[k].nd)||'';const skip=new Set(nd.split('-'));
+  const name=nrm(v.t).split(/[^a-z0-9]+/).filter(w=>w&&!/^\d+$/.test(w)&&!skip.has(w)).join(' ');(groups[nd+'|'+name]=groups[nd+'|'+name]||[]).push(k)});
+ Object.values(groups).forEach(ks=>{if(ks.length<2)return;ks.sort((a,b)=>season(b,V[b])-season(a,V[a]));const keep=ks[0];
+  ks.slice(1).forEach(k=>{if(season(k,V[k])<season(keep,V[keep])){alias[k]=keep;delete V[k]}})});
+ D.VALIAS=alias;
  D.V=V;Object.keys(D.C).forEach(c=>D.C[c].v=[]);Object.entries(V).forEach(([k,v])=>{if(v.c)D.C[v.c].v.push(k)});
 }
+function homeRoute(){try{
+ const box=document.querySelector('#route .info');if(!box||!D||!D.V)return;
+ const k=vKey('tentaciones-de-japon-2026-27'),v=D.V[k];if(!v)return;
+ const sm=(k.match(/(20\d\d-\d\d)$/)||v.t.match(/(20\d\d-\d\d)/)||[])[1];
+ box.querySelector('small').textContent='Japón'+(sm?' · Programa '+sm:'');
+ box.querySelector('h3').textContent=v.t.replace(/\s*20\d\d(-\d\d)?\s*$/,'');
+ const b=box.querySelectorAll('.row b'),n=parseInt(v.d,10),st=(typeof routeStops==='function'?routeStops(v):[]).length;
+ if(b[0]&&n)b[0].textContent=n;if(b[1]&&st)b[1].textContent=st;if(b[2]&&v.pr)b[2].textContent=v.pr;
+ const a=box.querySelector('a.btn');if(a)a.setAttribute('href','#v-'+k);
+}catch(e){}}
 const negoP=fetch('/nego.json').then(r=>r.ok?r.json():null).catch(()=>null);
 const negoT=new Promise(res=>setTimeout(()=>res(null),4500));
-fetch('/data.json').then(r=>r.json()).then(async j=>{D=j;const n=await Promise.race([negoP,negoT]);if(n&&n.V&&Object.keys(n.V).length>20){try{negoMerge(n)}catch(e){D=j}}D.R.forEach(r=>RI[r.s]=r);menus();linkify(document);if(fromPath())route()}).catch(()=>{});
+fetch('/data.json').then(r=>r.json()).then(async j=>{D=j;const n=await Promise.race([negoP,negoT]);if(n&&n.V&&Object.keys(n.V).length>20){try{negoMerge(n)}catch(e){D=j}}homeRoute();D.R.forEach(r=>RI[r.s]=r);menus();linkify(document);if(fromPath())route()}).catch(()=>{});
 if(fromPath())route();
 
 /* ===== recursos creativos ===== */
