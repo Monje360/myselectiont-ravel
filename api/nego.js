@@ -4,7 +4,7 @@
 // Un cron diario (vercel.json) la llama para que esté siempre caliente.
 import { fetchCatalog } from '../lib/nego.js';
 
-export const config = { maxDuration: 60 };
+export const config = { maxDuration: 300, regions: ["cdg1"] };
 
 export default async function handler(req, res) {
   const user = process.env.NEGO_USER;
@@ -18,7 +18,9 @@ export default async function handler(req, res) {
   }
 
   try {
-    const catalog = await fetchCatalog({ user, pass });
+    const t0 = Date.now();
+    const catalog = await fetchCatalog({ user, pass, concurrency: 16 });
+    console.log(`[nego] ${catalog.n} programas de ${catalog.destinos} destinos en ${Math.round((Date.now() - t0) / 1000)} s; errores: ${catalog.errors.length}`, catalog.errors.slice(0, 5));
     if (catalog.n < 20) throw new Error(`Catálogo demasiado corto (${catalog.n} programas)`);
     res.setHeader('cache-control', 'public, s-maxage=86400, stale-while-revalidate=604800');
     return res.status(200).json(catalog);

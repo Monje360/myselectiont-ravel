@@ -29,5 +29,19 @@
     }
    ]
   }
- ]
+ ],
+ "functions": {
+  "api/nego.js": {
+   "maxDuration": 300,
+   "regions": [
+    "cdg1"
+   ]
+  },
+  "api/lead.js": {
+   "maxDuration": 20,
+   "regions": [
+    "cdg1"
+   ]
+  }
+ }
 }
