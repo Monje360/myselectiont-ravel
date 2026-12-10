@@ -3,7 +3,11 @@
  "trailingSlash": true,
  "rewrites": [
   {
-   "source": "/((?!api/|img/|w/|v/|data\\.json|sitemap\\.xml|robots\\.txt).*)",
+   "source": "/nego.json",
+   "destination": "https://yvqccwceliuv0f8ff.public.blob.vercel-storage.com/nego/catalogo.json"
+  },
+  {
+   "source": "/((?!api/|img/|w/|v/|data\\.json|nego\\.json|sitemap\\.xml|robots\\.txt).*)",
    "destination": "/index.html"
   }
  ],

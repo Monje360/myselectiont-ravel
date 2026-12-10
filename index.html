@@ -1661,7 +1661,7 @@ function negoMerge(j){
  });
  D.V=V;Object.keys(D.C).forEach(c=>D.C[c].v=[]);Object.entries(V).forEach(([k,v])=>{if(v.c)D.C[v.c].v.push(k)});
 }
-const negoP=fetch('/api/nego/').then(r=>r.ok?r.json():null).catch(()=>null);
+const negoP=fetch('/nego.json').then(r=>r.ok?r.json():null).catch(()=>null);
 const negoT=new Promise(res=>setTimeout(()=>res(null),4500));
 fetch('/data.json').then(r=>r.json()).then(async j=>{D=j;const n=await Promise.race([negoP,negoT]);if(n&&n.V&&Object.keys(n.V).length>20){try{negoMerge(n)}catch(e){D=j}}D.R.forEach(r=>RI[r.s]=r);menus();linkify(document);if(fromPath())route()}).catch(()=>{});
 if(fromPath())route();

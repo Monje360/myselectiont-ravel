@@ -1,4 +1,4 @@
-// Prueba local: NEGO_USER=... NEGO_PASS=... node scripts/nego-test.js
+// Prueba local del catálogo: NEGO_USER=... NEGO_PASS=... node scripts/nego-test.js
 import { fetchCatalog } from '../lib/nego.js';
 import { writeFileSync } from 'node:fs';
 const t = Date.now();
