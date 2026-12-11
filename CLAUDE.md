@@ -1,0 +1,25 @@
+# Web de My Selection Travel (myselectiontravel.com)
+
+Web en producción. Todo lo que llega a `main` se publica solo en myselectiontravel.com en 1-2 minutos (Vercel).
+
+## Quién toca qué
+- **Alina (diseño)**: textos de diseño, imágenes, estilos, maquetación y rutas/mapas de los viajes. Puede publicar sola.
+- **Julen**: conexión con Nego, formularios, redirecciones y configuración.
+
+## Cómo publicar un cambio (para Alina)
+1. Haz el cambio en una rama nueva (por ejemplo `alina/fotos-japon`) y súbela.
+2. Vercel crea una vista previa de esa rama. Ábrela (proyecto `myselectiontravel-web` en Vercel, pestaña Deployments) y revisa la página que has cambiado y la portada.
+3. Si se ve bien, pasa la rama a `main` (merge) y súbela. No hace falta abrir pull request ni pedir permiso a nadie.
+4. A los 2 minutos, comprueba myselectiontravel.com.
+5. Si algo se ha roto: en Vercel > Deployments, en el despliegue anterior, "Instant Rollback". Y avisa a Julen.
+
+## No tocar sin hablar con Julen
+- `api/`, `lib/`, `vercel.json`, `package.json`: conexión con Nego, formularios, redirecciones de la web antigua.
+- En `index.html`: las funciones `lead(`, `negoMerge(`, `vKey(`, `homeRoute(` y la carga de `/nego.json`.
+- Los viajes (precios, días, itinerarios) **no se editan a mano**: vienen de Nego cada noche. Si un dato de un viaje está mal, se corrige en Nego.
+- `data.json` solo para textos fijos de diseño (regiones, países, blog, páginas), no para viajes.
+
+## Antes de pasar a main
+- Abre la consola del navegador en la vista previa: sin errores en rojo.
+- Prueba la portada, un país (`/destinos/japon/`) y un viaje (`/viajes/...`).
+- No borres ni cambies las rutas (URLs) de las páginas: hay redirecciones de la web antigua que dependen de ellas.
