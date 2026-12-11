@@ -48,6 +48,11 @@
    "statusCode": 301
   },
   {
+   "source": "/localizaciones/:path*/",
+   "destination": "/destinos/",
+   "statusCode": 301
+  },
+  {
    "source": "/localizaciones/:path*",
    "destination": "/destinos/",
    "statusCode": 301
@@ -83,6 +88,11 @@
    "statusCode": 301
   },
   {
+   "source": "/:reg(oriente-y-turquia|sur-de-africa|pacifico-e-indico|asia-oriental-e-indochina|sudeste-asiatico|subcontinente-indio|norte-america|america-central-y-caribe|america-latina|europa-norte|europa-central|europa-mediterranea)/:pais/:resto*/",
+   "destination": "/destinos/:pais/",
+   "statusCode": 301
+  },
+  {
    "source": "/:reg(oriente-y-turquia|sur-de-africa|pacifico-e-indico|asia-oriental-e-indochina|sudeste-asiatico|subcontinente-indio|norte-america|america-central-y-caribe|america-latina|europa-norte|europa-central|europa-mediterranea)/:pais/:resto*",
    "destination": "/destinos/:pais/",
    "statusCode": 301
@@ -108,8 +118,18 @@
    "statusCode": 301
   },
   {
+   "source": "/feed/:path*/",
+   "destination": "/blog/",
+   "statusCode": 301
+  },
+  {
    "source": "/feed/:path*",
    "destination": "/blog/",
+   "statusCode": 301
+  },
+  {
+   "source": "/wp-admin/:path*/",
+   "destination": "/",
    "statusCode": 301
   },
   {
