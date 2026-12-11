@@ -1,6 +1,123 @@
 {
  "cleanUrls": false,
  "trailingSlash": true,
+ "redirects": [
+  {
+   "source": "/destinos/corea",
+   "destination": "/destinos/corea-del-sur/",
+   "statusCode": 301
+  },
+  {
+   "source": "/destinos/ee-uu-2",
+   "destination": "/destinos/eeuu-este/",
+   "statusCode": 301
+  },
+  {
+   "source": "/destinos/emiratos-arabes-unidos",
+   "destination": "/destinos/emiratos-arabes/",
+   "statusCode": 301
+  },
+  {
+   "source": "/destinos/holanda",
+   "destination": "/destinos/paises-bajos/",
+   "statusCode": 301
+  },
+  {
+   "source": "/destinos/polinesia",
+   "destination": "/destinos/polinesia-francesa/",
+   "statusCode": 301
+  },
+  {
+   "source": "/destinos/reino-unido",
+   "destination": "/destinos/gran-bretana/",
+   "statusCode": 301
+  },
+  {
+   "source": "/lujo-en-tren/lujo-en-tren-por-espana_viejo",
+   "destination": "/tipos-de-viaje/lujo-en-tren/lujo-en-tren-por-espana/",
+   "statusCode": 301
+  },
+  {
+   "source": "/programas",
+   "destination": "/viajes/",
+   "statusCode": 301
+  },
+  {
+   "source": "/programas/:slug",
+   "destination": "/viajes/:slug/",
+   "statusCode": 301
+  },
+  {
+   "source": "/localizaciones/:path*",
+   "destination": "/destinos/",
+   "statusCode": 301
+  },
+  {
+   "source": "/experiencias-growpro",
+   "destination": "/growpro/",
+   "statusCode": 301
+  },
+  {
+   "source": "/experiencias-growpro/:slug",
+   "destination": "/growpro/:slug/",
+   "statusCode": 301
+  },
+  {
+   "source": "/:tipo(luna-de-miel|cruceros-magicos|lujo-en-tren|parques-tematicos)",
+   "destination": "/tipos-de-viaje/:tipo/",
+   "statusCode": 301
+  },
+  {
+   "source": "/:tipo(luna-de-miel|cruceros-magicos|lujo-en-tren|parques-tematicos)/:sub",
+   "destination": "/tipos-de-viaje/:tipo/:sub/",
+   "statusCode": 301
+  },
+  {
+   "source": "/:reg(oriente-y-turquia|sur-de-africa|pacifico-e-indico|asia-oriental-e-indochina|sudeste-asiatico|subcontinente-indio|norte-america|america-central-y-caribe|america-latina|europa-norte|europa-central|europa-mediterranea)",
+   "destination": "/regiones/:reg/",
+   "statusCode": 301
+  },
+  {
+   "source": "/:reg(oriente-y-turquia|sur-de-africa|pacifico-e-indico|asia-oriental-e-indochina|sudeste-asiatico|subcontinente-indio|norte-america|america-central-y-caribe|america-latina|europa-norte|europa-central|europa-mediterranea)/:pais/:resto*",
+   "destination": "/destinos/:pais/",
+   "statusCode": 301
+  },
+  {
+   "source": "/:post(viajar-en-tren-por-japon|pagar-tus-compras-en-china-con-aplicaciones-de-movil|descubre-china-un-viaje-de-tradicion-y-futuro|singles-viajar-en-solitario-o-en-grupo-para-solteros|explorar-lugares-te-lleva-a-descubrir-la-magia-escondida-del-mundo-2-2|explorar-lugares-te-lleva-a-descubrir-la-magia-escondida-del-mundo|explorar-lugares-te-lleva-a-descubrir-la-magia-escondida-del-mundo-2)",
+   "destination": "/blog/:post/",
+   "statusCode": 301
+  },
+  {
+   "source": "/quienes-somos",
+   "destination": "/agencia/",
+   "statusCode": 301
+  },
+  {
+   "source": "/solicitud-propuesta",
+   "destination": "/contacto/",
+   "statusCode": 301
+  },
+  {
+   "source": "/pruebas",
+   "destination": "/",
+   "statusCode": 301
+  },
+  {
+   "source": "/feed/:path*",
+   "destination": "/blog/",
+   "statusCode": 301
+  },
+  {
+   "source": "/wp-admin/:path*",
+   "destination": "/",
+   "statusCode": 301
+  },
+  {
+   "source": "/wp-login.php",
+   "destination": "/",
+   "statusCode": 301
+  }
+ ],
  "rewrites": [
   {
    "source": "/nego.json",
