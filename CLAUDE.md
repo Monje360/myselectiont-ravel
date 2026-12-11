@@ -13,11 +13,16 @@ Web en producción. Todo lo que llega a `main` se publica solo en myselectiontra
 4. A los 2 minutos, comprueba myselectiontravel.com.
 5. Si algo se ha roto: en Vercel > Deployments, en el despliegue anterior, "Instant Rollback". Y avisa a Julen.
 
-## No tocar sin hablar con Julen
-- `api/`, `lib/`, `vercel.json`, `package.json`: conexión con Nego, formularios, redirecciones de la web antigua.
-- En `index.html`: las funciones `lead(`, `negoMerge(`, `vKey(`, `homeRoute(` y la carga de `/nego.json`.
+## Qué puede publicar Alina sin preguntar
+Todo `index.html` y `data.json` (diseño, textos, imágenes, rutas y mapas, y también cómo se asignan los viajes de Nego a países/regiones en `negoMerge`, `NEGO_ALIAS`, `NEGO_FIX`), siempre que pase las comprobaciones de abajo. Después de publicar, deja un mensaje en ClickUp a Julen con qué has cambiado (aviso, no permiso).
+
+## Lo único que no se toca sin Julen
+- `api/`, `lib/`, `vercel.json`, `package.json`: la descarga de Nego, el envío de formularios y las redirecciones de la web antigua.
+- En `index.html`, la función `lead(` (envío de formularios).
 - Los viajes (precios, días, itinerarios) **no se editan a mano**: vienen de Nego cada noche. Si un dato de un viaje está mal, se corrige en Nego.
-- `data.json` solo para textos fijos de diseño (regiones, países, blog, páginas), no para viajes.
+
+## Si tocas cómo se asignan los viajes a países (negoMerge)
+Antes de pasar a main, saca la lista de viajes que cambian de país respecto a producción y comprueba que solo cambian los que querías. Ponla en el mensaje a Julen.
 
 ## Antes de pasar a main
 - Abre la consola del navegador en la vista previa: sin errores en rojo.
