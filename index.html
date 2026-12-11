@@ -1649,13 +1649,15 @@ async function lead(tipo,form,extra){
 /* si un programa cambia de temporada (p. ej. -2026-27 a -2027-28) se abre la versión vigente */
 const vBase=k=>k.replace(/-?\d{2,4}(-\d{2,4})?$/,'');function vKey(k){if(!D||!D.V||D.V[k])return k;if(D.VALIAS&&D.VALIAS[k]&&D.V[D.VALIAS[k]])return D.VALIAS[k];const b=vBase(k);return Object.keys(D.V).find(x=>vBase(x)===b)||k}
 /* ===== viajes en vivo de Nego.Planet (api/nego). Si no responde, se usan los de data.json ===== */
-const NEGO_ALIAS={'emiratos-arabes-unidos':'emiratos-arabes','holanda':'paises-bajos','polinesia':'polinesia-francesa','reino-unido':'gran-bretana','ee-uu-2':'eeuu-este'};
+const NEGO_ALIAS={'emiratos-arabes-unidos':'emiratos-arabes','holanda':'paises-bajos','polinesia':'polinesia-francesa','reino-unido':'gran-bretana','ee-uu-2':'eeuu-este','corea':'corea-del-sur'};
+/* viajes que Nego cuelga de un destino que no es el suyo */
+const NEGO_FIX={'joyas-del-este':'eeuu-este'};
 const NEGO_LOC=[[/norte de [aá]frica/i,'oriente-y-turquia'],[/oriente medio/i,'oriente-y-turquia'],[/[ií]ndico|islas ex[oó]ticas|ocean[ií]a/i,'pacifico-e-indico'],[/[aá]frica/i,'sur-de-africa'],[/extremo oriente|asia central/i,'asia-oriental-e-indochina'],[/sudeste asi[aá]tico/i,'sudeste-asiatico'],[/sub-?continente indio/i,'subcontinente-indio'],[/norteam[eé]rica/i,'norte-america'],[/centroam[eé]rica/i,'america-central-y-caribe'],[/sudam[eé]rica/i,'america-latina'],[/b[aá]lticos|n[oó]rdicos/i,'europa-norte'],[/europa/i,'europa-central']];
 function negoMerge(j){
  const old=D.V,base=k=>k.replace(/-?\d{2,4}(-\d{2,4})?$/,'');const oldC={};Object.keys(old).forEach(k=>{if(old[k].c)oldC[base(k)]=old[k].c});
  const V={};
  Object.entries(j.V).forEach(([k,v])=>{
-  let c=NEGO_ALIAS[v.nd]||v.nd;if(oldC[base(k)])c=oldC[base(k)];if(!D.C[c])c=null;
+  const nc=NEGO_ALIAS[v.nd]||v.nd,oc=oldC[base(k)];let c=nc;/* el país antiguo solo afina dentro de la misma región (p. ej. Vietnam y Camboya); si es de otra región, manda Nego */if(oc&&D.C[oc]&&(!D.C[nc]||D.C[oc].r===D.C[nc].r))c=oc;if(NEGO_FIX[k])c=NEGO_FIX[k];if(!D.C[c])c=null;
   let r=c?D.C[c].r:null;if(!r){const m=NEGO_LOC.find(([re])=>re.test(v.nl||''));r=m?m[1]:'europa-central'}
   V[k]={t:v.t,ex:v.ex,pr:v.pr,d:v.d,img:v.img,c,r,s:v.s};
  });
@@ -1712,9 +1714,28 @@ const whenBlock=k=>SEASON[k]?`<div class="when"><small>Cuándo ir</small><div cl
 /* ruta de programas: paradas con sus días */
 /* Nego escribe a veces la misma ciudad de dos formas (Tokyo/Tokio): se unifican en castellano */
 const CITY_ES={'Tokyo':'Tokio','Kyoto':'Kioto','Beijing':'Pekín','Pekin':'Pekín','Shanghái':'Shanghai','Hanoï':'Hanói','Hanoi':'Hanói','Ho Chi Minh City':'Ho Chi Minh','Saigon':'Ho Chi Minh','Saigón':'Ho Chi Minh','Bombay':'Bombai','Mumbai':'Bombai','New York':'Nueva York','Nueva York City':'Nueva York','Marrakesh':'Marrakech','Cairo':'El Cairo','Londres City':'Londres','Praga City':'Praga'};
-function routeStops(v){const it=v.s.find(s=>/itinerario/i.test(s.t));if(!it)return [];const out=[];const skip=/^(madrid|barcelona|españa|espana|valencia|ciudad de origen|origen|vuelo|vuelos|regreso|llegada|salida|fin|domingo|lunes|martes|miércoles|jueves|viernes|sábado|aeropuerto|ciudad de origen)$/i;let day=0;
- it.b.forEach(b=>{if((b.t==='h2'||b.t==='h3')&&/^d[ií]a/i.test(b.h)){day++;const num=(b.h.match(/^d[ií]a\s*(\d+)/i)||[])[1];const dn=num?+num:day;const m=b.h.replace(/^d[ií]a[\s\d,y\-–]*/i,'').replace(/\(.*?\)/g,'');const parts=m.split(/\s*[-–\/>]\s*|\s+y\s+|,\s*|:\s*/i).map(c=>c.replace(/[.:]+$/,'').replace(/^(llegada|salida|vuelo|regreso|traslado|excursi[oó]n)(\s+(a|al|hacia|de|desde|en))?\s+/i,'').trim());const cs=[];parts.forEach(c=>{if(!c||c.length>24||skip.test(c)||/\d/.test(c))return;const n=c.toLowerCase().replace(/(^|\s)\S/g,s=>s.toUpperCase()).replace(/\b(De|Del|La|El|Y|En|Los|Las)\b/g,s=>s.toLowerCase());const n2=CITY_ES[n]||n;let o=out.find(x=>x.n===n2);if(!o){o={n:n2,d:[]};out.push(o)}cs.push(o)});const multi=parts.filter(Boolean).length>1;cs.forEach((o,ix)=>{if(multi&&ix===0&&parts[0]&&cs.length>1&&o===cs[0]&&!cs.slice(1).includes(o))return;if(!o.d.includes(dn))o.d.push(dn)})}});
- return out.filter(o=>o.d.length||out.length<9).slice(0,9)}
+function routeStops(v){const it=(v.s||[]).find(s=>/itinerario/i.test(s.t));if(!it)return [];
+ const skip=/^(madrid|barcelona|españa|espana|valencia|bilbao|m[aá]laga|sevilla|ciudad de origen|origen|vuelo|vuelos|regreso|llegada|salida|fin|domingo|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|aeropuerto|traslado|d[ií]a libre|libre|tiempo libre)$/i;
+ const act=/^(snorkel|cena|almuerzo|desayuno|tour|d[ií]a libre|museo|f[aá]brica|crucero por|crucero nocturno|crucero|visita|paseo|aeropuerto|traslado|safari|palacio real|minor[ií]as|regreso|vuelo|en vuelo|baños?|amanecer|atardecer|contacto|comunidad(es)?|experiencia|exuberancias?|medio d[ií]a|fin de viaje|desierto|selva|sissi|trekking|tren del|carretera|aurora|centro de aurora|parlamento|lindt|bach|ala|mbc|ork|tal el)$|^(snorkel|cena|almuerzo|tour|museo|baño|amanecer|contacto|comunidad|experiencia|medio d[ií]a|trekking|tren del|carretera|aurora|centro de auroras|lindt|sissi|visita|paseo|crucero por|safari a pie|mezquita)\b|^abc$|express$|pass line$|gato con botas|blancanieves|caperucita|cenicienta|bella durmiente|m[uú]sicos de bremen|flautista/i;
+ const month=/^(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\s+/i;
+ const nrm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/^(el|la|los|las|le|les)\s+/,'').replace(/[^a-z0-9]/g,'');
+ const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const m=a.length,n=b.length,d=[];for(let i=0;i<=m;i++){d[i]=[i];for(let j=1;j<=n;j++)d[i][j]=i?0:j}for(let i=1;i<=m;i++)for(let j=1;j<=n;j++){d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])d[i][j]=Math.min(d[i][j],d[i-2][j-2]+1)}return d[m][n]};
+ const countries=new Set(Object.values((typeof D!=='undefined'&&D.C)||{}).map(c=>nrm(c.n||c.t||'')).filter(Boolean));
+ const out=[];let day=0,last=0;
+ const find=n=>{const k=nrm(n);return out.find(o=>o.k===k||(k.length>=6&&o.k.length>=6&&(lev(o.k,k)<=1||o.k.startsWith(k)||k.startsWith(o.k)||(k.length>=7&&lev(o.k.slice(0,k.length),k)<=1)||(o.k.length>=7&&lev(k.slice(0,o.k.length),o.k)<=1))))};
+ it.b.forEach(b=>{if(!/^h[2-4]$/.test(b.t)||!/^d[ií]as?\b/i.test(b.h))return;day++;const num=(b.h.match(/^d[ií]as?\s*(\d+)/i)||[])[1];const dn=num?+num:day;last=Math.max(last,dn);
+  const segs=b.h.replace(/^d[ií]as?[\s\d,.:y\-–]*/i,'').replace(/\(.*?\)|“[^”]*”|"[^"]*"/g,'').replace(/(garmisch|trummel|el)-(partenkirchen|bach|amarna)/ig,'$1\u00A0$2').split(':');
+  const split=m=>m.split(/\s*[-–\/>&]\s*|\s+y\s+|,\s*/i).map(c=>c.replace(/[.]+$/,'').replace(month,'').replace(/^[.\s]+/,'').replace(/^((llegada|salida|vuelo|regreso|traslado|excursi[oó]n|ferry|navegaci[oó]n|descubre|d[ií]a completo|viaje)(\s+(a|al|hacia|de|desde|en|por|el|la))*\s+)+/i,'').replace(/\s+(por carretera|en tren|en avi[oó]n|en barco|ciudad)$/i,'').trim()).filter(Boolean);
+  const keepOf=parts=>parts.filter(c=>!(c.length>26||skip.test(c)||act.test(c)||/\d/.test(c)||(countries.has(nrm(c))&&parts.length>1)));
+  let parts=split(segs[0]),kept=keepOf(parts);if(!kept.length&&segs[1]){parts=split(segs.slice(1).join(' '));kept=keepOf(parts)}
+  const multi=kept.length>1;
+  kept.forEach((c,ix)=>{
+   c=c.replace(/^(\S+)\s+\1$/i,'$1');const n0=c.toLowerCase().replace(/(^|[\s.\-])\S/g,s=>s.toUpperCase()).replace(/\b(De|Del|La|El|Y|En|Los|Las|Con)\b/g,s=>s.toLowerCase()).replace(/^(\S)/,s=>s.toUpperCase()).replace(/\u00A0/g,'-');
+   const n2=(typeof CITY_ES!=='undefined'&&CITY_ES[n0])||n0;let o=find(n2);const isNew=!o;if(!o){o={n:n2,k:nrm(n2),d:[],ov:false};out.push(o)}
+   const dep=multi&&ix===0&&dn>1;const dd=dep?(isNew?dn:0):dn;if(dd&&!o.d.includes(dd))o.d.push(dd);if(ix===kept.length-1||dep)o.ov=true})});
+ let st=out.filter(o=>o.d.length).sort((a,b)=>Math.min(...a.d)-Math.min(...b.d));
+ if(st.length>9){const keep=new Set(st.filter(o=>o.ov));if(keep.size>9){const arr=[...keep].sort((a,b)=>b.d.length-a.d.length).slice(0,9);keep.clear();arr.forEach(o=>keep.add(o))}for(const o of st){if(keep.size>=9)break;keep.add(o)}st=st.filter(o=>keep.has(o))}
+ return st.map(o=>({n:o.n,d:o.d.sort((a,b)=>a-b)}))}
 function dayLbl(d){if(!d.length)return '';const s=[...new Set(d)].sort((a,b)=>a-b);if(s.length===1)return 'Día '+s[0];let r=[];let a=s[0],b=s[0];for(let i=1;i<=s.length;i++){if(s[i]===b+1){b=s[i];continue}r.push([a,b]);a=b=s[i]}if(r.length===1){const[a1,b1]=r[0];return 'Días '+a1+(b1===a1+1?' y ':' a ')+b1}r=r.map(([x,y])=>x===y?''+x:x+'–'+y);return 'Días '+r.slice(0,-1).join(', ')+' y '+r[r.length-1]}
 /* camino irregular, no geométrico */
 function rndSeed(t){let h=2166136261;for(const c of String(t))h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);h^=h>>>16;return (h>>>0)/4294967296}}
