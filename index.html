@@ -1649,13 +1649,15 @@ async function lead(tipo,form,extra){
 /* si un programa cambia de temporada (p. ej. -2026-27 a -2027-28) se abre la versión vigente */
 const vBase=k=>k.replace(/-?\d{2,4}(-\d{2,4})?$/,'');function vKey(k){if(!D||!D.V||D.V[k])return k;if(D.VALIAS&&D.VALIAS[k]&&D.V[D.VALIAS[k]])return D.VALIAS[k];const b=vBase(k);return Object.keys(D.V).find(x=>vBase(x)===b)||k}
 /* ===== viajes en vivo de Nego.Planet (api/nego). Si no responde, se usan los de data.json ===== */
-const NEGO_ALIAS={'emiratos-arabes-unidos':'emiratos-arabes','holanda':'paises-bajos','polinesia':'polinesia-francesa','reino-unido':'gran-bretana','ee-uu-2':'eeuu-este'};
+const NEGO_ALIAS={'emiratos-arabes-unidos':'emiratos-arabes','holanda':'paises-bajos','polinesia':'polinesia-francesa','reino-unido':'gran-bretana','ee-uu-2':'eeuu-este','corea':'corea-del-sur'};
+/* viajes que Nego cuelga de un destino que no es el suyo */
+const NEGO_FIX={'joyas-del-este':'eeuu-este'};
 const NEGO_LOC=[[/norte de [aá]frica/i,'oriente-y-turquia'],[/oriente medio/i,'oriente-y-turquia'],[/[ií]ndico|islas ex[oó]ticas|ocean[ií]a/i,'pacifico-e-indico'],[/[aá]frica/i,'sur-de-africa'],[/extremo oriente|asia central/i,'asia-oriental-e-indochina'],[/sudeste asi[aá]tico/i,'sudeste-asiatico'],[/sub-?continente indio/i,'subcontinente-indio'],[/norteam[eé]rica/i,'norte-america'],[/centroam[eé]rica/i,'america-central-y-caribe'],[/sudam[eé]rica/i,'america-latina'],[/b[aá]lticos|n[oó]rdicos/i,'europa-norte'],[/europa/i,'europa-central']];
 function negoMerge(j){
  const old=D.V,base=k=>k.replace(/-?\d{2,4}(-\d{2,4})?$/,'');const oldC={};Object.keys(old).forEach(k=>{if(old[k].c)oldC[base(k)]=old[k].c});
  const V={};
  Object.entries(j.V).forEach(([k,v])=>{
-  let c=NEGO_ALIAS[v.nd]||v.nd;if(oldC[base(k)])c=oldC[base(k)];if(!D.C[c])c=null;
+  const nc=NEGO_ALIAS[v.nd]||v.nd,oc=oldC[base(k)];let c=nc;/* el país antiguo solo afina dentro de la misma región (p. ej. Vietnam y Camboya); si es de otra región, manda Nego */if(oc&&D.C[oc]&&(!D.C[nc]||D.C[oc].r===D.C[nc].r))c=oc;if(NEGO_FIX[k])c=NEGO_FIX[k];if(!D.C[c])c=null;
   let r=c?D.C[c].r:null;if(!r){const m=NEGO_LOC.find(([re])=>re.test(v.nl||''));r=m?m[1]:'europa-central'}
   V[k]={t:v.t,ex:v.ex,pr:v.pr,d:v.d,img:v.img,c,r,s:v.s};
  });
