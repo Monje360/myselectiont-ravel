@@ -3,6 +3,21 @@
  "trailingSlash": true,
  "redirects": [
   {
+   "source": "/sitemap_index.xml",
+   "destination": "/sitemap.xml",
+   "statusCode": 301
+  },
+  {
+   "source": "/:name([a-z0-9_-]+-sitemap[0-9]*\\.xml)",
+   "destination": "/sitemap.xml",
+   "statusCode": 301
+  },
+  {
+   "source": "/wp-sitemap.xml",
+   "destination": "/sitemap.xml",
+   "statusCode": 301
+  },
+  {
    "source": "/destinos/corea/",
    "destination": "/destinos/corea-del-sur/",
    "statusCode": 301
