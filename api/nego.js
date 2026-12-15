@@ -3,12 +3,14 @@
 // Por eso una tarea diaria de Vercel (vercel.json -> crons) llama a esta función, que genera
 // el catálogo y lo guarda como archivo público en Vercel Blob (nego/catalogo.json).
 // La web lo lee desde /nego.json (reescritura en vercel.json), sin esperar a Nego.
+// También genera el sitemap de viajes (nego/sitemap-viajes.xml -> /sitemap-viajes.xml).
 //
 // Variables: NEGO_USER, NEGO_PASS (claves de Nego), BLOB_READ_WRITE_TOKEN (Blob),
 // CRON_SECRET (Vercel la manda sola en la tarea diaria; sirve también para forzar una
 // actualización a mano: GET /api/nego/ con la cabecera Authorization: Bearer <CRON_SECRET>).
 import { put } from '@vercel/blob';
 import { fetchCatalog } from '../lib/nego.js';
+import { tripSitemap } from '../lib/sitemap.js';
 
 export const config = { maxDuration: 300, regions: ['cdg1'] };
 
@@ -35,6 +37,14 @@ export default async function handler(req, res) {
       allowOverwrite: true,
       contentType: 'application/json; charset=utf-8',
       cacheControlMaxAge: 300,
+    });
+    // Sitemap de viajes (los que existen hoy en Nego), servido en /sitemap-viajes.xml.
+    await put('nego/sitemap-viajes.xml', tripSitemap(catalog), {
+      access: 'public',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: 'application/xml; charset=utf-8',
+      cacheControlMaxAge: 3600,
     });
     return res.status(200).json({ ok: true, programas: catalog.n, destinos: catalog.destinos, errores: catalog.errors.length, segundos: secs, url: blob.url });
   } catch (e) {

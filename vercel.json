@@ -160,11 +160,15 @@
  ],
  "rewrites": [
   {
+   "source": "/sitemap-viajes.xml",
+   "destination": "https://yvqcwceliuv0f8ff.public.blob.vercel-storage.com/nego/sitemap-viajes.xml"
+  },
+  {
    "source": "/nego.json",
    "destination": "https://yvqcwceliuv0f8ff.public.blob.vercel-storage.com/nego/catalogo.json"
   },
   {
-   "source": "/((?!api/|img/|w/|v/|data\\.json|nego\\.json|sitemap\\.xml|robots\\.txt).*)",
+   "source": "/((?!api/|img/|w/|v/|data\\.json|nego\\.json|sitemap[a-z-]*\\.xml|robots\\.txt).*)",
    "destination": "/index.html"
   }
  ],
