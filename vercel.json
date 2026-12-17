@@ -207,6 +207,13 @@
    "regions": [
     "cdg1"
    ]
+  },
+  "api/chat.js": {
+   "maxDuration": 45,
+   "regions": [
+    "cdg1"
+   ],
+   "includeFiles": "data.json"
   }
  }
 }

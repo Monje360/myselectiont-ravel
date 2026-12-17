@@ -2116,5 +2116,123 @@ selSync();
  var c=read();if(c==='si')load();else if(c===null)setTimeout(show,600);
 })();
 </script>
+<!-- chatbot:inicio · asistente de la web (api/chat.js). Para quitarlo, borra este bloque entero. -->
+<style>
+#mstc-btn{position:fixed;right:20px;bottom:20px;z-index:95;display:flex;align-items:center;gap:10px;padding:13px 18px 13px 15px;border:0;border-radius:99px;background:var(--ink);color:#fff;font:500 15px/1 var(--sans);cursor:pointer;box-shadow:0 10px 30px rgba(14,13,12,.22);transition:transform .4s var(--e),opacity .3s}
+#mstc-btn svg{width:20px;height:20px;flex:none}
+#mstc-btn:hover{transform:translateY(-2px)}
+#mstc-btn.off{opacity:0;pointer-events:none;transform:translateY(20px)}
+#mstc{position:fixed;right:20px;bottom:20px;z-index:96;width:min(390px,calc(100vw - 24px));height:min(600px,calc(100vh - 40px));background:var(--cream);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(14,13,12,.25);display:flex;flex-direction:column;overflow:hidden;font:15px/1.5 var(--sans);opacity:0;visibility:hidden;transform:translateY(16px);transition:opacity .35s var(--e),transform .45s var(--e),visibility .35s}
+#mstc.on{opacity:1;visibility:visible;transform:none}
+#mstc header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 16px 14px 20px;background:var(--ink);color:#fff}
+#mstc header b{font:400 22px/1.1 var(--serif);letter-spacing:.01em}
+#mstc header small{display:block;font-size:12.5px;color:var(--sand);margin-top:3px}
+#mstc .tag{font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;background:#B4553C;color:#fff;border-radius:99px;padding:3px 8px;margin-left:8px;vertical-align:3px}
+#mstc .x{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer;flex:none}
+#mstc-log{flex:1;overflow-y:auto;padding:18px 16px 8px;display:flex;flex-direction:column;gap:10px;overscroll-behavior:contain}
+#mstc .m{max-width:86%;padding:10px 14px;border-radius:16px;white-space:normal;word-wrap:break-word}
+#mstc .m.b{align-self:flex-start;background:var(--white);border:1px solid var(--line);border-bottom-left-radius:5px}
+#mstc .m.u{align-self:flex-end;background:var(--graphite);color:#fff;border-bottom-right-radius:5px}
+#mstc .m a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+#mstc .m ul{margin:6px 0;padding-left:18px}
+#mstc .m.dots{color:var(--grey)}
+#mstc .m.dots i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--grey);margin:0 2px;animation:mstcd 1s infinite}
+#mstc .m.dots i:nth-child(2){animation-delay:.15s}#mstc .m.dots i:nth-child(3){animation-delay:.3s}
+@keyframes mstcd{0%,80%,100%{opacity:.25}40%{opacity:1}}
+#mstc .chips{display:flex;flex-wrap:wrap;gap:6px}
+#mstc .chips button{border:1px solid var(--sand);background:transparent;color:var(--ink);border-radius:99px;padding:7px 12px;font:14px var(--sans);cursor:pointer}
+#mstc .chips button:hover{background:var(--white)}
+#mstc form.ct{align-self:stretch;background:var(--white);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:10px}
+#mstc form.ct p{margin:0;font-size:14px}
+#mstc form.ct .fd{display:grid;gap:4px}
+#mstc form.ct label{font-size:12.5px;color:var(--grey)}
+#mstc form.ct input[type=text],#mstc form.ct input[type=tel],#mstc form.ct select{font:15px var(--sans);padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);width:100%;box-sizing:border-box}
+#mstc form.ct .ck{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--graphite)}
+#mstc form.ct .ck input{margin-top:3px}
+#mstc form.ct .bt{display:flex;gap:8px}
+#mstc form.ct button{flex:1;border:0;border-radius:99px;padding:11px;font:500 14px var(--sans);cursor:pointer;background:var(--ink);color:#fff}
+#mstc form.ct button.no{background:transparent;color:var(--grey);flex:none;padding:11px 12px}
+#mstc-in{display:flex;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line);background:var(--soft)}
+#mstc-in textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font:15px/1.4 var(--sans);background:var(--white);color:var(--ink);max-height:110px}
+#mstc-in button{width:44px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer;display:grid;place-items:center}
+#mstc-in button:disabled{opacity:.4;cursor:default}
+#mstc .pie{font-size:11.5px;color:var(--grey);text-align:center;padding:0 12px 8px;background:var(--soft)}
+@media (max-width:600px){#mstc{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}#mstc-btn span{display:none}#mstc-btn{padding:15px}}
+</style>
+<button id="mstc-btn" type="button" aria-controls="mstc" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.7A8 8 0 1 1 21 12z"/></svg><span>¿Te ayudo con tu viaje?</span></button>
+<section id="mstc" role="dialog" aria-label="Asistente de viajes" aria-hidden="true">
+ <header><div><b>Tu próximo viaje</b><span class="tag" hidden>Demo</span><small>Asistente de My Selection Travel</small></div><button class="x" type="button" aria-label="Cerrar">×</button></header>
+ <div id="mstc-log" aria-live="polite"></div>
+ <form id="mstc-in" autocomplete="off"><textarea rows="1" maxlength="600" placeholder="Escribe tu mensaje…" aria-label="Tu mensaje"></textarea><button type="submit" aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
+ <div class="pie">Asistente con IA. Puede equivocarse: la asesora confirma cada detalle.</div>
+</section>
+<script>
+(()=>{
+ const DEMO=!/(^|\.)myselectiontravel\.com$/.test(location.hostname);
+ const K='mstChat',box=document.getElementById('mstc'),btn=document.getElementById('mstc-btn'),log=document.getElementById('mstc-log'),fin=document.getElementById('mstc-in'),ta=fin.querySelector('textarea'),send=fin.querySelector('button');
+ if(DEMO)box.querySelector('.tag').hidden=false;
+ const ev=(n,p)=>{try{window.mstEvento&&mstEvento(n,p)}catch(e){}};
+ let S;try{S=JSON.parse(sessionStorage.getItem(K)||'null')}catch(e){}
+ if(!S||!S.sesion){const r=crypto.getRandomValues(new Uint8Array(12));S={sesion:'w'+Array.from(r,b=>b.toString(16).padStart(2,'0')).join(''),msgs:[],abierto:false,form:0}}
+ const save=()=>{try{sessionStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+ const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+ function md(t){
+  let h=esc(t).replace(/\[([^\]]{1,120})\]\(((?:\/|https:\/\/(?:www\.)?myselectiontravel\.com\/)[^)\s]{0,200})\)/g,(m,a,u)=>`<a href="${u}">${a}</a>`).replace(/\*\*([^*]+)\*\*/g,'$1');
+  const out=[];let ul=false;
+  h.split('\n').forEach(l=>{const li=l.match(/^\s*[-•]\s+(.*)/);if(li){if(!ul){out.push('<ul>');ul=true}out.push('<li>'+li[1]+'</li>')}else{if(ul){out.push('</ul>');ul=false}if(l.trim())out.push(l+'<br>')}});
+  if(ul)out.push('</ul>');return out.join('').replace(/(<br>)+$/,'');
+ }
+ function bubble(r,t){const d=document.createElement('div');d.className='m '+(r==='u'?'u':'b');d.innerHTML=r==='u'?esc(t).replace(/\n/g,'<br>'):md(t);log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
+ const HOLA='Hola. Cuéntame qué viaje tienes en mente: el destino, la ocasión o solo las fechas. Te enseño propuestas de la web y, cuando quieras, te pongo en contacto con una asesora.';
+ function chips(){const c=document.createElement('div');c.className='chips';['Luna de miel','Un viaje en tren','Aún no sé a dónde ir'].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{c.remove();enviar(x)};c.appendChild(b)});log.appendChild(c)}
+ function pintar(){log.innerHTML='';bubble('b',HOLA);if(!S.msgs.length)chips();S.msgs.forEach(m=>bubble(m.r,m.t));if(S.form===1)formulario()}
+ function abrir(){box.classList.add('on');box.setAttribute('aria-hidden','false');btn.classList.add('off');btn.setAttribute('aria-expanded','true');S.abierto=true;save();setTimeout(()=>ta.focus(),300);if(!S.visto){S.visto=1;save();ev('chat_open',{})}}
+ function cerrar(){box.classList.remove('on');box.setAttribute('aria-hidden','true');btn.classList.remove('off');btn.setAttribute('aria-expanded','false');S.abierto=false;save();btn.focus()}
+ log.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||a.target==='_blank'||typeof route!=='function'||e.metaKey||e.ctrlKey)return;e.preventDefault();history.pushState({},'',a.getAttribute('href'));route();if(innerWidth<=600)cerrar()});
+ btn.onclick=abrir;box.querySelector('.x').onclick=cerrar;
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on'))cerrar()});
+ let ocupado=false;
+ async function pedir(mensaje,intento){
+  const previos=S.msgs.filter(m=>m.r==='u').slice(-4,-1).map(m=>m.t);
+  const r=await fetch('/api/chat/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sesion:S.sesion,mensaje,previos,pagina:location.href})});
+  if(r.status===429)return {ok:true,respuesta:'Vamos muy rápido. Espera un momento y seguimos, o llámanos al 961 10 41 85.'};
+  if(!r.ok){if(!intento){await new Promise(z=>setTimeout(z,3000));return pedir(mensaje,1)}throw new Error(r.status)}
+  return r.json();
+ }
+ async function enviar(t){
+  t=String(t||'').trim();if(!t||ocupado)return;ocupado=true;send.disabled=true;
+  S.msgs.push({r:'u',t});save();bubble('u',t);ev('chat_message',{});
+  const dots=bubble('b','');dots.classList.add('dots');dots.innerHTML='<i></i><i></i><i></i>';
+  try{const j=await pedir(t);dots.remove();S.msgs.push({r:'b',t:j.respuesta});save();bubble('b',j.respuesta);if(j.contacto&&S.form!==2){S.form=1;save();formulario()}}
+  catch(e){dots.remove();bubble('b','No he podido responder ahora mismo. Inténtalo en un momento o llámanos al 961 10 41 85 (L–V 9:30–13:30 y 17:00–20:00).')}
+  ocupado=false;send.disabled=false;ta.focus();
+ }
+ function formulario(){
+  if(log.querySelector('form.ct'))return;
+  const f=document.createElement('form');f.className='ct';f.noValidate=false;
+  f.innerHTML=`<p>Déjanos tus datos y una asesora te llama para preparar el viaje contigo.</p>
+   <div class="fd"><label for="mstc-n">Nombre</label><input id="mstc-n" type="text" required maxlength="80" autocomplete="given-name"></div>
+   <div class="fd"><label for="mstc-t">Teléfono</label><input id="mstc-t" type="tel" required maxlength="20" autocomplete="tel" pattern="[0-9 +().-]{9,20}"></div>
+   <div class="fd"><label for="mstc-c">¿Cómo prefieres?</label><select id="mstc-c"><option>Que me llamen</option><option>Ir a la agencia en Puçol</option></select></div>
+   <label class="ck"><input id="mstc-p" type="checkbox" required> <span>He leído la <a href="/politica-de-privacidad/" target="_blank" rel="noopener">política de privacidad</a> y acepto que My Selection Travel use estos datos para contactarme sobre mi viaje.</span></label>
+   <div class="bt"><button type="submit">Quiero que me llamen</button><button type="button" class="no">Ahora no</button></div>`;
+  f.querySelector('.no').onclick=()=>{f.remove();S.form=0;save()};
+  f.onsubmit=async e=>{
+   e.preventDefault();if(!f.reportValidity())return;
+   const conv=S.msgs.slice(-10).map(m=>(m.r==='u'?'Cliente: ':'Asistente: ')+m.t).join('\n\n');
+   let ok;
+   if(DEMO){ok=true;f.remove();bubble('b','Modo demo: esta solicitud no se ha enviado a la agencia. En la web real llegaría a la hoja de solicitudes y al email de la agencia, con la conversación adjunta.')}
+   else{ok=await lead('Chatbot',f,{'Conversación':conv});if(ok)f.remove()}
+   if(ok){S.form=2;S.msgs.push({r:'b',t:'Recibido. Una asesora te llamará en horario de agencia (L–V 9:30–13:30 y 17:00–20:00). Si quieres, mientras tanto seguimos hablando de tu viaje.'});save();bubble('b',S.msgs[S.msgs.length-1].t)}
+  };
+  log.appendChild(f);log.scrollTop=log.scrollHeight;
+ }
+ fin.onsubmit=e=>{e.preventDefault();const t=ta.value;ta.value='';ta.style.height='';const c=log.querySelector('.chips');if(c)c.remove();enviar(t)};
+ ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();fin.requestSubmit()}});
+ ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,110)+'px'});
+ pintar();if(S.abierto)abrir();
+})();
+</script>
+<!-- chatbot:fin -->
 </body>
 </html>
