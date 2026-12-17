@@ -2225,7 +2225,7 @@ selSync();
    else{ok=await lead('Chatbot',f,{'Conversación':conv});if(ok)f.remove()}
    if(ok){S.form=2;S.msgs.push({r:'b',t:'Recibido. Una asesora te llamará en horario de agencia (L–V 9:30–13:30 y 17:00–20:00). Si quieres, mientras tanto seguimos hablando de tu viaje.'});save();bubble('b',S.msgs[S.msgs.length-1].t)}
   };
-  log.appendChild(f);log.scrollTop=log.scrollHeight;
+  log.appendChild(f);const lb=[...log.querySelectorAll('.m.b')].pop();log.scrollTop=lb?lb.offsetTop-log.offsetTop-8:log.scrollHeight;
  }
  fin.onsubmit=e=>{e.preventDefault();const t=ta.value;ta.value='';ta.style.height='';const c=log.querySelector('.chips');if(c)c.remove();enviar(t)};
  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();fin.requestSubmit()}});
