@@ -59,7 +59,9 @@ export default async function handler(req, res) {
     .slice(-MAX_HIST)
     .map(m => ({ r: m.r, t: m.t.slice(0, m.r === 'u' ? MAX_LEN : 1500) }));
   // Formato de Gemini: turnos user/model; el primero siempre es del visitante.
-  const contents = [...historial, { r: 'u', t: mensaje }]
+  // En inglés, el recordatorio va pegado al último mensaje: los modelos ligeros siguen el idioma de las instrucciones si no.
+  const ultimo = idioma(mensaje) === 'en' ? `${mensaje}\n\n(Reply in English.)` : mensaje;
+  const contents = [...historial, { r: 'u', t: ultimo }]
     .map(m => ({ role: m.r === 'u' ? 'user' : 'model', parts: [{ text: m.t }] }));
   while (contents.length && contents[0].role !== 'user') contents.shift();
 
@@ -74,7 +76,7 @@ export default async function handler(req, res) {
     const r = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-mst-key': key },
-      body: JSON.stringify({ sesion, contents, sistema: instrucciones({ contexto: ctx.texto, precios, fecha, enHorario: enHorario() }) }),
+      body: JSON.stringify({ sesion, contents, sistema: instrucciones({ contexto: ctx.texto, precios, fecha, enHorario: enHorario(), idioma: idioma(mensaje) }) }),
       signal: ac.signal,
     });
     clearTimeout(t);
@@ -84,8 +86,15 @@ export default async function handler(req, res) {
     if (!j.ok || !respuesta) throw new Error('n8n sin respuesta' + (j.fin ? ` (${j.fin})` : ''));
     if (j.fin && j.fin !== 'STOP') console.warn('[chat] respuesta terminada por', j.fin);
     const m = respuesta.match(/\[\[CONTACTO(?::(viaje|duda|problema))?\]\]/i);
-    const contacto = m ? (m[1] || 'viaje').toLowerCase() : null;
+    let contacto = m ? (m[1] || 'viaje').toLowerCase() : null;
+    // Freno: el formulario de viaje no sale en el primer mensaje salvo que el visitante pida contacto, precio o reserva.
+    const turnosUsuario = historial.filter(x => x.r === 'u').length + 1;
+    if (contacto === 'viaje' && turnosUsuario < 2 && !/llam|contact|presupuest|reserv|precio|cu[aá]nto|hablar|tel[eé]fono|email|correo|call|quote|book|price|how much|phone/i.test(mensaje)) contacto = null;
     respuesta = respuesta.replace(/\s*\[\[CONTACTO[^\]]*\]\]\s*/gi, '\n').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
+    // Si hay formulario y el texto no lo anuncia, se añade una frase fija para que se entienda.
+    if (contacto && respuesta && !/equipo|team|datos|details/i.test(respuesta)) {
+      respuesta += idioma(mensaje) === 'en' ? '\nIf you like, leave your details below and the team will prepare a proposal for you.' : '\nSi te parece, déjame tus datos aquí abajo y el equipo te prepara una propuesta.';
+    }
     // Si el modelo solo ha devuelto la marca, se responde con una frase fija para que no quede un mensaje vacío.
     if (!respuesta) {
       if (!contacto) throw new Error('respuesta vacía');
