@@ -209,11 +209,17 @@
    ]
   },
   "api/chat.js": {
-   "maxDuration": 45,
+   "maxDuration": 60,
    "regions": [
     "cdg1"
    ],
    "includeFiles": "data.json"
+  },
+  "api/chat-lead.js": {
+   "maxDuration": 60,
+   "regions": [
+    "cdg1"
+   ]
   }
  }
 }

@@ -1,14 +1,14 @@
 // POST /api/chat -> asistente de la web.
-// Busca en el catálogo los viajes que encajan con lo que pregunta el visitante y manda el
-// mensaje al flujo de n8n "My Selection Travel · Chatbot web", que llama al modelo de IA
-// y guarda la memoria de la conversación por sesión.
-// Variables de entorno: CHAT_WEBHOOK_URL y CHAT_WEBHOOK_KEY. CHAT_PRECIOS=1 deja que el bot dé
-// el precio "desde" del catálogo (por defecto no da precios).
+// Busca en el catálogo los viajes que encajan con la conversación y manda el mensaje, con el
+// historial que guarda el navegador, al flujo de n8n "My Selection Travel · Chatbot web",
+// que llama a Gemini. n8n no guarda memoria: la conversación viaja entera en cada mensaje.
+// Variables: CHAT_WEBHOOK_URL y CHAT_WEBHOOK_KEY. CHAT_PRECIOS=0 quita los precios "desde".
 
 import { contexto } from '../lib/chat-kb.js';
-import { instrucciones } from '../lib/chat-prompt.js';
+import { instrucciones, enHorario, PROHIBIDAS } from '../lib/chat-prompt.js';
 
 const MAX_LEN = 600;        // caracteres por mensaje del visitante
+const MAX_HIST = 16;        // mensajes de historial que se mandan al modelo
 const MAX_TURNOS = 30;      // mensajes por conversación
 const MAX_IP_HORA = 60;     // mensajes por IP y hora (aproximado: cada instancia cuenta por su lado)
 const turnos = new Map();
@@ -20,6 +20,15 @@ function limite(mapa, clave, max, ventana) {
   if (!e || ahora - e.t > ventana) { mapa.set(clave, { t: ahora, n: 1 }); return false; }
   e.n += 1;
   return e.n > max;
+}
+
+// Inglés o español, para las etiquetas del formulario. El modelo responde solo en el idioma que toque.
+export function idioma(txt) {
+  const t = ` ${String(txt).toLowerCase()} `;
+  if (/[ñáéíóú¿¡]/.test(t)) return 'es';
+  const en = (t.match(/\b(the|and|we|i|i'm|you|want|would|like|trip|travel|holiday|hello|hi|to|for|with|my|our|is|are|how|much|what|where|when)\b/g) || []).length;
+  const es = (t.match(/\b(el|la|los|las|y|que|de|para|con|un|una|quiero|queremos|viaje|hola|cuanto|donde|cuando|es|mi|nuestro)\b/g) || []).length;
+  return en >= 2 && en > es ? 'en' : 'es';
 }
 
 export default async function handler(req, res) {
@@ -41,31 +50,45 @@ export default async function handler(req, res) {
   const ip = String(req.headers['x-forwarded-for'] || '').split(',')[0].trim() || 'x';
   if (limite(ips, ip, MAX_IP_HORA, 3600e3)) return res.status(429).json({ error: 'Demasiados mensajes' });
   if (limite(turnos, sesion, MAX_TURNOS, 6 * 3600e3)) {
-    return res.status(200).json({ ok: true, respuesta: 'Para seguir con tu viaje lo mejor es hablarlo con una asesora. Llámanos al 961 10 41 85 o déjanos tus datos y te llamamos.', contacto: true });
+    return res.status(200).json({ ok: true, respuesta: 'Para seguir con tu viaje lo mejor es que lo vea el equipo. Puedes llamar al 961 10 41 85 o dejarme tus datos y te llaman ellos.', contacto: 'viaje', idioma: idioma(mensaje) });
   }
 
-  const previos = Array.isArray(body.previos) ? body.previos.slice(-3).map(x => String(x).slice(0, MAX_LEN)) : [];
-  const precios = process.env.CHAT_PRECIOS === '1';
+  // Historial que guarda el navegador: [{r:'u'|'b', t:'...'}]. Solo texto, recortado.
+  const historial = (Array.isArray(body.historial) ? body.historial : [])
+    .filter(m => m && (m.r === 'u' || m.r === 'b') && typeof m.t === 'string')
+    .slice(-MAX_HIST)
+    .map(m => ({ r: m.r, t: m.t.slice(0, m.r === 'u' ? MAX_LEN : 1500) }));
+  // Formato de Gemini: turnos user/model; el primero siempre es del visitante.
+  const contents = [...historial, { r: 'u', t: mensaje }]
+    .map(m => ({ role: m.r === 'u' ? 'user' : 'model', parts: [{ text: m.t }] }));
+  while (contents.length && contents[0].role !== 'user') contents.shift();
+
+  const precios = process.env.CHAT_PRECIOS !== '0';
   const fecha = new Date().toLocaleDateString('es-ES', { timeZone: 'Europe/Madrid', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  const consulta = [...historial.filter(m => m.r === 'u').slice(-4).map(m => m.t), mensaje].join('\n');
 
   try {
-    const ctx = await contexto({ consulta: [...previos, mensaje].join('\n'), pagina: String(body.pagina || '').slice(0, 300), precios });
+    const ctx = await contexto({ consulta, pagina: String(body.pagina || '').slice(0, 300), precios });
     const ac = new AbortController();
-    const t = setTimeout(() => ac.abort(), 40000);
+    const t = setTimeout(() => ac.abort(), 55000);
     const r = await fetch(url, {
       method: 'POST',
       headers: { 'content-type': 'application/json', 'x-mst-key': key },
-      body: JSON.stringify({ sesion, mensaje, sistema: instrucciones({ contexto: ctx.texto, precios, fecha }) }),
+      body: JSON.stringify({ sesion, contents, sistema: instrucciones({ contexto: ctx.texto, precios, fecha, enHorario: enHorario() }) }),
       signal: ac.signal,
     });
     clearTimeout(t);
     if (!r.ok) throw new Error(`n8n respondió ${r.status}`);
     const j = await r.json().catch(() => ({}));
     let respuesta = String(j.respuesta || '').trim();
-    if (!j.ok || !respuesta) throw new Error('n8n sin respuesta');
-    const contacto = /\[\[CONTACTO\]\]/.test(respuesta);
-    respuesta = respuesta.replace(/\s*\[\[CONTACTO\]\]\s*/g, '\n').trim();
-    return res.status(200).json({ ok: true, respuesta, contacto });
+    if (!j.ok || !respuesta) throw new Error('n8n sin respuesta' + (j.fin ? ` (${j.fin})` : ''));
+    if (j.fin && j.fin !== 'STOP') console.warn('[chat] respuesta terminada por', j.fin);
+    const m = respuesta.match(/\[\[CONTACTO(?::(viaje|duda|problema))?\]\]/i);
+    const contacto = m ? (m[1] || 'viaje').toLowerCase() : null;
+    respuesta = respuesta.replace(/\s*\[\[CONTACTO[^\]]*\]\]\s*/gi, '\n').replace(/\*\*([^*]+)\*\*/g, '$1').trim();
+    const malas = PROHIBIDAS.filter(p => new RegExp(`(^|[^a-záéíóúñ])${p}`, 'i').test(respuesta));
+    if (malas.length) console.warn('[chat] palabras prohibidas en la respuesta:', malas.join(', '));
+    return res.status(200).json({ ok: true, respuesta, contacto, idioma: idioma(mensaje) });
   } catch (e) {
     console.error('[chat]', e.message);
     return res.status(502).json({ error: 'No se pudo responder' });

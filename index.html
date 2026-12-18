@@ -2146,7 +2146,8 @@ selSync();
 #mstc form.ct p{margin:0;font-size:14px}
 #mstc form.ct .fd{display:grid;gap:4px}
 #mstc form.ct label{font-size:12.5px;color:var(--grey)}
-#mstc form.ct input[type=text],#mstc form.ct input[type=tel],#mstc form.ct select{font:15px var(--sans);padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);width:100%;box-sizing:border-box}
+#mstc form.ct{position:relative}#mstc form.ct .nota{font-size:12.5px;color:var(--grey);margin:-4px 0 0}#mstc form.ct .err{color:#B4553C;font-size:13px}
+#mstc form.ct input[type=text],#mstc form.ct input[type=tel],#mstc form.ct input[type=email],#mstc form.ct select{font:15px var(--sans);padding:9px 10px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);width:100%;box-sizing:border-box}
 #mstc form.ct .ck{display:flex;gap:8px;align-items:flex-start;font-size:12.5px;color:var(--graphite)}
 #mstc form.ct .ck input{margin-top:3px}
 #mstc form.ct .bt{display:flex;gap:8px}
@@ -2169,12 +2170,28 @@ selSync();
 <script>
 (()=>{
  const DEMO=!/(^|\.)myselectiontravel\.com$/.test(location.hostname);
- const K='mstChat',box=document.getElementById('mstc'),btn=document.getElementById('mstc-btn'),log=document.getElementById('mstc-log'),fin=document.getElementById('mstc-in'),ta=fin.querySelector('textarea'),send=fin.querySelector('button');
+ const K='mstChat2',box=document.getElementById('mstc'),btn=document.getElementById('mstc-btn'),log=document.getElementById('mstc-log'),fin=document.getElementById('mstc-in'),ta=fin.querySelector('textarea'),send=fin.querySelector('button');
  if(DEMO)box.querySelector('.tag').hidden=false;
  const ev=(n,p)=>{try{window.mstEvento&&mstEvento(n,p)}catch(e){}};
  let S;try{S=JSON.parse(sessionStorage.getItem(K)||'null')}catch(e){}
- if(!S||!S.sesion){const r=crypto.getRandomValues(new Uint8Array(12));S={sesion:'w'+Array.from(r,b=>b.toString(16).padStart(2,'0')).join(''),msgs:[],abierto:false,form:0}}
+ if(!S||!S.sesion){const r=crypto.getRandomValues(new Uint8Array(12));S={sesion:'w'+Array.from(r,b=>b.toString(16).padStart(2,'0')).join(''),msgs:[],abierto:false,form:0,tipo:'viaje',idioma:'es'}}
  const save=()=>{try{sessionStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+ /* textos de la interfaz en español e inglés; el bot responde solo en el idioma del visitante */
+ const T={
+  es:{hola:'Hola, soy el asistente de My Selection Travel. Cuéntame qué viaje tienes en mente y te ayudo a darle forma.',chips:['Quiero ideas para un viaje','Luna de miel','Ya tengo un viaje con vosotros'],ph:'Escribe tu mensaje…',pie:'Asistente con IA. Puede equivocarse: el equipo confirma cada detalle.',
+   intro:{viaje:'Déjanos tus datos y el equipo te escribe con una propuesta.',duda:'Déjanos tus datos y el equipo te contesta.',problema:'Déjanos tus datos y el equipo te llama lo antes posible. Si es urgente, llama al 961 10 41 85.'},
+   nombre:'Nombre',email:'Email',tel:'Teléfono',uno:'Con el email o el teléfono es suficiente.',priv:'He leído la <a href="/politica-de-privacidad/" target="_blank" rel="noopener">política de privacidad</a> y acepto que My Selection Travel use estos datos para responder a mi consulta.',enviar:'Enviar al equipo',no:'Ahora no',enviando:'Enviando…',
+   faltaNombre:'Escribe tu nombre.',faltaContacto:'Déjanos un email o un teléfono válido.',faltaPriv:'Necesitamos que aceptes la política de privacidad.',errEnvio:'No hemos podido enviarlo. Inténtalo de nuevo o escríbenos a info@myselectiontravel.com.',
+   cierre:'Perfecto, ya tiene el equipo tu consulta. Te escribirán en horario de oficina, de lunes a viernes. Gracias por contar con nosotros.',cierreFuera:'Perfecto, ya tiene el equipo tu consulta. Ahora la oficina está cerrada: te escribirán el siguiente día laborable. Gracias por contar con nosotros.',
+   prueba:'(Prueba: este aviso solo ha llegado a julen@monje.io, no a la agencia.)',error:'No he podido responder ahora mismo. Inténtalo en un momento o llámanos al 961 10 41 85 (L–V 9:30–13:30 y 17:00–20:00).',rapido:'Vamos muy rápido. Espera un momento y seguimos, o llámanos al 961 10 41 85.'},
+  en:{hola:"Hi, I'm the My Selection Travel assistant. Tell me what trip you have in mind and I'll help you shape it.",chips:[],ph:'Type your message…',pie:'AI assistant. It can make mistakes: the team confirms every detail.',
+   intro:{viaje:'Leave your details and the team will write to you with a proposal.',duda:'Leave your details and the team will get back to you.',problema:'Leave your details and the team will call you as soon as possible. If it is urgent, call +34 961 10 41 85.'},
+   nombre:'Name',email:'Email',tel:'Phone',uno:'Email or phone is enough.',priv:'I have read the <a href="/politica-de-privacidad/" target="_blank" rel="noopener">privacy policy</a> and agree that My Selection Travel may use these details to answer my enquiry.',enviar:'Send to the team',no:'Not now',enviando:'Sending…',
+   faltaNombre:'Please enter your name.',faltaContacto:'Please leave a valid email or phone number.',faltaPriv:'Please accept the privacy policy.',errEnvio:"We couldn't send it. Please try again or write to info@myselectiontravel.com.",
+   cierre:'Perfect, the team now has your enquiry. They will write to you during office hours, Monday to Friday. Thank you for choosing us.',cierreFuera:'Perfect, the team now has your enquiry. The office is closed right now, so they will write to you on the next working day. Thank you for choosing us.',
+   prueba:'(Test: this notice only went to julen@monje.io, not to the agency.)',error:"I can't reply right now. Please try again in a moment or call +34 961 10 41 85.",rapido:'We are going very fast. Wait a moment and we will carry on, or call +34 961 10 41 85.'}
+ };
+ const L=()=>T[S.idioma]||T.es;
  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
  function md(t){
   let h=esc(t).replace(/\[([^\]]{1,120})\]\(((?:\/|https:\/\/(?:www\.)?myselectiontravel\.com\/)[^)\s]{0,200})\)/g,(m,a,u)=>`<a href="${u}">${a}</a>`).replace(/\*\*([^*]+)\*\*/g,'$1');
@@ -2183,47 +2200,61 @@ selSync();
   if(ul)out.push('</ul>');return out.join('').replace(/(<br>)+$/,'');
  }
  function bubble(r,t){const d=document.createElement('div');d.className='m '+(r==='u'?'u':'b');d.innerHTML=r==='u'?esc(t).replace(/\n/g,'<br>'):md(t);log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
- const HOLA='Hola. Cuéntame qué viaje tienes en mente: el destino, la ocasión o solo las fechas. Te enseño propuestas de la web y, cuando quieras, te pongo en contacto con una asesora.';
- function chips(){const c=document.createElement('div');c.className='chips';['Luna de miel','Un viaje en tren','Aún no sé a dónde ir'].forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{c.remove();enviar(x)};c.appendChild(b)});log.appendChild(c)}
- function pintar(){log.innerHTML='';bubble('b',HOLA);if(!S.msgs.length)chips();S.msgs.forEach(m=>bubble(m.r,m.t));if(S.form===1)formulario()}
+ function chips(){const c=document.createElement('div');c.className='chips';L().chips.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{c.remove();enviar(x)};c.appendChild(b)});if(c.children.length)log.appendChild(c)}
+ function textos(){ta.placeholder=L().ph;box.querySelector('.pie').textContent=L().pie}
+ function pintar(){log.innerHTML='';textos();bubble('b',L().hola);if(!S.msgs.length)chips();S.msgs.forEach(m=>bubble(m.r,m.t));if(S.form===1)formulario()}
  function abrir(){box.classList.add('on');box.setAttribute('aria-hidden','false');btn.classList.add('off');btn.setAttribute('aria-expanded','true');S.abierto=true;save();setTimeout(()=>ta.focus(),300);if(!S.visto){S.visto=1;save();ev('chat_open',{})}}
  function cerrar(){box.classList.remove('on');box.setAttribute('aria-hidden','true');btn.classList.remove('off');btn.setAttribute('aria-expanded','false');S.abierto=false;save();btn.focus()}
  log.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||a.target==='_blank'||typeof route!=='function'||e.metaKey||e.ctrlKey)return;e.preventDefault();history.pushState({},'',a.getAttribute('href'));route();if(innerWidth<=600)cerrar()});
  btn.onclick=abrir;box.querySelector('.x').onclick=cerrar;
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on'))cerrar()});
  let ocupado=false;
- async function pedir(mensaje,intento){
-  const previos=S.msgs.filter(m=>m.r==='u').slice(-4,-1).map(m=>m.t);
-  const r=await fetch('/api/chat/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sesion:S.sesion,mensaje,previos,pagina:location.href})});
-  if(r.status===429)return {ok:true,respuesta:'Vamos muy rápido. Espera un momento y seguimos, o llámanos al 961 10 41 85.'};
-  if(!r.ok){if(!intento){await new Promise(z=>setTimeout(z,3000));return pedir(mensaje,1)}throw new Error(r.status)}
+ async function pedir(mensaje,historial,intento){
+  const r=await fetch('/api/chat/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sesion:S.sesion,mensaje,historial,pagina:location.href})});
+  if(r.status===429)return {ok:true,respuesta:L().rapido};
+  if(!r.ok){if(!intento){await new Promise(z=>setTimeout(z,3000));return pedir(mensaje,historial,1)}throw new Error(r.status)}
   return r.json();
  }
  async function enviar(t){
   t=String(t||'').trim();if(!t||ocupado)return;ocupado=true;send.disabled=true;
+  const historial=S.msgs.slice(-16);
   S.msgs.push({r:'u',t});save();bubble('u',t);ev('chat_message',{});
   const dots=bubble('b','');dots.classList.add('dots');dots.innerHTML='<i></i><i></i><i></i>';
-  try{const j=await pedir(t);dots.remove();S.msgs.push({r:'b',t:j.respuesta});save();bubble('b',j.respuesta);if(j.contacto&&S.form!==2){S.form=1;save();formulario()}}
-  catch(e){dots.remove();bubble('b','No he podido responder ahora mismo. Inténtalo en un momento o llámanos al 961 10 41 85 (L–V 9:30–13:30 y 17:00–20:00).')}
+  try{
+   const j=await pedir(t,historial);dots.remove();
+   if(j.idioma&&j.idioma!==S.idioma){S.idioma=j.idioma;textos()}
+   S.msgs.push({r:'b',t:j.respuesta});save();bubble('b',j.respuesta);
+   if(j.contacto&&S.form!==2){S.tipo=j.contacto;S.form=1;save();formulario()}
+  }catch(e){dots.remove();bubble('b',L().error)}
   ocupado=false;send.disabled=false;ta.focus();
  }
  function formulario(){
-  if(log.querySelector('form.ct'))return;
-  const f=document.createElement('form');f.className='ct';f.noValidate=false;
-  f.innerHTML=`<p>Déjanos tus datos y una asesora te llama para preparar el viaje contigo.</p>
-   <div class="fd"><label for="mstc-n">Nombre</label><input id="mstc-n" type="text" required maxlength="80" autocomplete="given-name"></div>
-   <div class="fd"><label for="mstc-t">Teléfono</label><input id="mstc-t" type="tel" required maxlength="20" autocomplete="tel" pattern="[0-9 +().-]{9,20}"></div>
-   <div class="fd"><label for="mstc-c">¿Cómo prefieres?</label><select id="mstc-c"><option>Que me llamen</option><option>Ir a la agencia en Puçol</option></select></div>
-   <label class="ck"><input id="mstc-p" type="checkbox" required> <span>He leído la <a href="/politica-de-privacidad/" target="_blank" rel="noopener">política de privacidad</a> y acepto que My Selection Travel use estos datos para contactarme sobre mi viaje.</span></label>
-   <div class="bt"><button type="submit">Quiero que me llamen</button><button type="button" class="no">Ahora no</button></div>`;
-  f.querySelector('.no').onclick=()=>{f.remove();S.form=0;save()};
+  if(log.querySelector('form.ct'))return;const x=L();
+  const f=document.createElement('form');f.className='ct';f.noValidate=true;
+  f.innerHTML=`<p>${esc(x.intro[S.tipo]||x.intro.viaje)}</p>
+   <div class="fd"><label for="mstc-n">${x.nombre}</label><input id="mstc-n" type="text" maxlength="80" autocomplete="name"></div>
+   <div class="fd"><label for="mstc-e">${x.email}</label><input id="mstc-e" type="email" maxlength="120" autocomplete="email"></div>
+   <div class="fd"><label for="mstc-t">${x.tel}</label><input id="mstc-t" type="tel" maxlength="25" autocomplete="tel"></div>
+   <p class="nota">${x.uno}</p>
+   <input type="text" name="web" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px">
+   <label class="ck"><input id="mstc-p" type="checkbox"> <span>${x.priv}</span></label>
+   <p class="err" role="alert" hidden></p>
+   <div class="bt"><button type="submit">${x.enviar}</button><button type="button" class="no">${x.no}</button></div>`;
+  const $f=s=>f.querySelector(s),err=$f('.err');
+  $f('.no').onclick=()=>{f.remove();S.form=0;save()};
   f.onsubmit=async e=>{
-   e.preventDefault();if(!f.reportValidity())return;
-   const conv=S.msgs.slice(-10).map(m=>(m.r==='u'?'Cliente: ':'Asistente: ')+m.t).join('\n\n');
-   let ok;
-   if(DEMO){ok=true;f.remove();bubble('b','Modo demo: esta solicitud no se ha enviado a la agencia. En la web real llegaría a la hoja de solicitudes y al email de la agencia, con la conversación adjunta.')}
-   else{ok=await lead('Chatbot',f,{'Conversación':conv});if(ok)f.remove()}
-   if(ok){S.form=2;S.msgs.push({r:'b',t:'Recibido. Una asesora te llamará en horario de agencia (L–V 9:30–13:30 y 17:00–20:00). Si quieres, mientras tanto seguimos hablando de tu viaje.'});save();bubble('b',S.msgs[S.msgs.length-1].t)}
+   e.preventDefault();const n=$f('#mstc-n').value.trim(),em=$f('#mstc-e').value.trim(),te=$f('#mstc-t').value.trim();
+   const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em),teOk=te.replace(/\D/g,'').length>=9;
+   const fallo=!n?[x.faltaNombre,'#mstc-n']:(!emOk&&!teOk)?[x.faltaContacto,em?'#mstc-e':'#mstc-t']:!$f('#mstc-p').checked?[x.faltaPriv,'#mstc-p']:null;
+   if(fallo){err.textContent=fallo[0];err.hidden=false;$f(fallo[1]).focus();return}
+   err.hidden=true;const b=$f('[type=submit]');b.disabled=true;b.textContent=x.enviando;
+   try{
+    const r=await fetch('/api/chat-lead/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tipo:S.tipo,nombre:n,email:emOk?em:'',telefono:teOk?te:'',consentimiento:true,idioma:S.idioma,pagina:location.href,historial:S.msgs.slice(-30),hp:$f('[name=web]').value})});
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(r.status);
+    f.remove();S.form=2;ev('generate_lead',{form_type:'chatbot_'+S.tipo});
+    const msg=(j.fueraDeHorario?x.cierreFuera:x.cierre)+(j.prueba?'\n'+x.prueba:'');
+    S.msgs.push({r:'b',t:msg});save();bubble('b',msg);
+   }catch(er){err.textContent=x.errEnvio;err.hidden=false;b.disabled=false;b.textContent=x.enviar}
   };
   log.appendChild(f);const lb=[...log.querySelectorAll('.m.b')].pop();log.scrollTop=lb?lb.offsetTop-log.offsetTop-8:log.scrollHeight;
  }
