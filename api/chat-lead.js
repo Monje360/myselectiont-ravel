@@ -10,6 +10,20 @@ import { enHorario } from '../lib/chat-prompt.js';
 const ips = new Map();
 const MAX_IP_HORA = 10;
 
+async function planB(p) {
+  const url = process.env.LEAD_WEBHOOK_URL;
+  const key = process.env.LEAD_WEBHOOK_KEY;
+  if (!url || !key) return false;
+  try {
+    const datos = { Nombre: p.nombre, Email: p.email, 'Teléfono': p.telefono, 'Tipo de consulta': p.tipo, 'Conversación': p.conversacion.slice(0, 1900) };
+    Object.keys(datos).forEach(k => { if (!datos[k]) delete datos[k]; });
+    const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-mst-key': key }, body: JSON.stringify({ tipo: p.tipo === 'problema' ? 'PRIORITARIO · Chat web' : 'Chat web', pagina: p.pagina, datos }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) { console.warn('[chat-lead] consulta enviada por el plan B'); return true; }
+  } catch (e) { console.error('[chat-lead] plan B', e.message); }
+  return false;
+}
+
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
@@ -66,6 +80,9 @@ export default async function handler(req, res) {
     return res.status(200).json({ ok: true, prueba: payload.prueba, fueraDeHorario: payload.fuera_de_horario });
   } catch (err) {
     console.error('[chat-lead]', err.message);
+    // Plan B: si falla el flujo del chat, la consulta entra por el flujo de los formularios de la web
+    // (misma hoja y mismo email a la agencia), sin resumen automático pero sin perderla.
+    if (!payload.prueba && await planB(payload)) return res.status(200).json({ ok: true, prueba: false, fueraDeHorario: payload.fuera_de_horario });
     return res.status(502).json({ error: 'No se pudo enviar' });
   }
 }

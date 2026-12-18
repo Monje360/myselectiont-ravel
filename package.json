@@ -7,7 +7,8 @@
     "node": ">=20"
   },
   "scripts": {
-    "nego:test": "node scripts/nego-test.js"
+    "nego:test": "node scripts/nego-test.js",
+    "chat:test": "node scripts/chat-test.js"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",
