@@ -85,7 +85,12 @@ export default async function handler(req, res) {
     if (j.fin && j.fin !== 'STOP') console.warn('[chat] respuesta terminada por', j.fin);
     const m = respuesta.match(/\[\[CONTACTO(?::(viaje|duda|problema))?\]\]/i);
     const contacto = m ? (m[1] || 'viaje').toLowerCase() : null;
-    respuesta = respuesta.replace(/\s*\[\[CONTACTO[^\]]*\]\]\s*/gi, '\n').replace(/\*\*([^*]+)\*\*/g, '$1').trim();
+    respuesta = respuesta.replace(/\s*\[\[CONTACTO[^\]]*\]\]\s*/gi, '\n').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
+    // Si el modelo solo ha devuelto la marca, se responde con una frase fija para que no quede un mensaje vacío.
+    if (!respuesta) {
+      if (!contacto) throw new Error('respuesta vacía');
+      respuesta = idioma(mensaje) === 'en' ? 'Of course. Leave your details below and the team will get back to you.' : 'Claro. Déjame tus datos aquí abajo y el equipo te contesta.';
+    }
     const malas = PROHIBIDAS.filter(p => new RegExp(`(^|[^a-záéíóúñ])${p}`, 'i').test(respuesta));
     if (malas.length) console.warn('[chat] palabras prohibidas en la respuesta:', malas.join(', '));
     return res.status(200).json({ ok: true, respuesta, contacto, idioma: idioma(mensaje) });

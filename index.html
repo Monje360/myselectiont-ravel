@@ -2158,6 +2158,8 @@ selSync();
 #mstc-in button{width:44px;border:0;border-radius:12px;background:var(--ink);color:#fff;cursor:pointer;display:grid;place-items:center}
 #mstc-in button:disabled{opacity:.4;cursor:default}
 #mstc .pie{font-size:11.5px;color:var(--grey);text-align:center;padding:0 12px 8px;background:var(--soft)}
+#mstc .pie .eq{display:block;margin:0 auto 4px;border:0;background:none;color:var(--graphite);font:500 12.5px var(--sans);text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:2px}
+#mstc .pie .eq[hidden]{display:none}
 @media (max-width:600px){#mstc{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}#mstc-btn span{display:none}#mstc-btn{padding:15px}}
 </style>
 <button id="mstc-btn" type="button" aria-controls="mstc" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.7A8 8 0 1 1 21 12z"/></svg><span>¿Te ayudo con tu viaje?</span></button>
@@ -2165,7 +2167,7 @@ selSync();
  <header><div><b>Tu próximo viaje</b><span class="tag" hidden>Demo</span><small>Asistente de My Selection Travel</small></div><button class="x" type="button" aria-label="Cerrar">×</button></header>
  <div id="mstc-log" aria-live="polite"></div>
  <form id="mstc-in" autocomplete="off"><textarea rows="1" maxlength="600" placeholder="Escribe tu mensaje…" aria-label="Tu mensaje"></textarea><button type="submit" aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
- <div class="pie">Asistente con IA. Puede equivocarse: la asesora confirma cada detalle.</div>
+ <div class="pie"><button type="button" class="eq"></button><span class="pt"></span></div>
 </section>
 <script>
 (()=>{
@@ -2178,13 +2180,13 @@ selSync();
  const save=()=>{try{sessionStorage.setItem(K,JSON.stringify(S))}catch(e){}};
  /* textos de la interfaz en español e inglés; el bot responde solo en el idioma del visitante */
  const T={
-  es:{hola:'Hola, soy el asistente de My Selection Travel. Cuéntame qué viaje tienes en mente y te ayudo a darle forma.',chips:['Quiero ideas para un viaje','Luna de miel','Ya tengo un viaje con vosotros'],ph:'Escribe tu mensaje…',pie:'Asistente con IA. Puede equivocarse: el equipo confirma cada detalle.',
+  es:{hola:'Hola, soy el asistente de My Selection Travel. Cuéntame qué viaje tienes en mente y te ayudo a darle forma.',chips:['Quiero ideas para un viaje','Luna de miel','Ya tengo un viaje con vosotros'],ph:'Escribe tu mensaje…',eq:'Prefiero que me contacte el equipo',pie:'Asistente con IA. Puede equivocarse: el equipo confirma cada detalle.',
    intro:{viaje:'Déjanos tus datos y el equipo te escribe con una propuesta.',duda:'Déjanos tus datos y el equipo te contesta.',problema:'Déjanos tus datos y el equipo te llama lo antes posible. Si es urgente, llama al 961 10 41 85.'},
    nombre:'Nombre',email:'Email',tel:'Teléfono',uno:'Con el email o el teléfono es suficiente.',priv:'He leído la <a href="/politica-de-privacidad/" target="_blank" rel="noopener">política de privacidad</a> y acepto que My Selection Travel use estos datos para responder a mi consulta.',enviar:'Enviar al equipo',no:'Ahora no',enviando:'Enviando…',
    faltaNombre:'Escribe tu nombre.',faltaContacto:'Déjanos un email o un teléfono válido.',faltaPriv:'Necesitamos que aceptes la política de privacidad.',errEnvio:'No hemos podido enviarlo. Inténtalo de nuevo o escríbenos a info@myselectiontravel.com.',
    cierre:'Perfecto, ya tiene el equipo tu consulta. Te escribirán en horario de oficina, de lunes a viernes. Gracias por contar con nosotros.',cierreFuera:'Perfecto, ya tiene el equipo tu consulta. Ahora la oficina está cerrada: te escribirán el siguiente día laborable. Gracias por contar con nosotros.',cierreProblema:'Ya tiene el equipo tu aviso y te contactarán lo antes posible. Si es urgente, llama al 961 10 41 85.',
    prueba:'(Prueba: este aviso solo ha llegado a julen@monje.io, no a la agencia.)',error:'No he podido responder ahora mismo. Inténtalo en un momento o llámanos al 961 10 41 85 (L–V 9:30–13:30 y 17:00–20:00).',rapido:'Vamos muy rápido. Espera un momento y seguimos, o llámanos al 961 10 41 85.'},
-  en:{hola:"Hi, I'm the My Selection Travel assistant. Tell me what trip you have in mind and I'll help you shape it.",chips:[],ph:'Type your message…',pie:'AI assistant. It can make mistakes: the team confirms every detail.',
+  en:{hola:"Hi, I'm the My Selection Travel assistant. Tell me what trip you have in mind and I'll help you shape it.",chips:[],ph:'Type your message…',eq:'I would rather the team contacted me',pie:'AI assistant. It can make mistakes: the team confirms every detail.',
    intro:{viaje:'Leave your details and the team will write to you with a proposal.',duda:'Leave your details and the team will get back to you.',problema:'Leave your details and the team will call you as soon as possible. If it is urgent, call +34 961 10 41 85.'},
    nombre:'Name',email:'Email',tel:'Phone',uno:'Email or phone is enough.',priv:'I have read the <a href="/politica-de-privacidad/" target="_blank" rel="noopener">privacy policy</a> and agree that My Selection Travel may use these details to answer my enquiry.',enviar:'Send to the team',no:'Not now',enviando:'Sending…',
    faltaNombre:'Please enter your name.',faltaContacto:'Please leave a valid email or phone number.',faltaPriv:'Please accept the privacy policy.',errEnvio:"We couldn't send it. Please try again or write to info@myselectiontravel.com.",
@@ -2201,8 +2203,10 @@ selSync();
  }
  function bubble(r,t){const d=document.createElement('div');d.className='m '+(r==='u'?'u':'b');d.innerHTML=r==='u'?esc(t).replace(/\n/g,'<br>'):md(t);log.appendChild(d);log.scrollTop=log.scrollHeight;return d}
  function chips(){const c=document.createElement('div');c.className='chips';L().chips.forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{c.remove();enviar(x)};c.appendChild(b)});if(c.children.length)log.appendChild(c)}
- function textos(){ta.placeholder=L().ph;box.querySelector('.pie').textContent=L().pie}
- function pintar(){log.innerHTML='';textos();bubble('b',L().hola);if(!S.msgs.length)chips();S.msgs.forEach(m=>bubble(m.r,m.t));if(S.form===1)formulario()}
+ const eqB=box.querySelector('.pie .eq');
+ function textos(){ta.placeholder=L().ph;box.querySelector('.pie .pt').textContent=L().pie;eqB.textContent=L().eq;eqB.hidden=S.form===2||!!log.querySelector('form.ct');const g=log.querySelector('[data-hola]');if(g)g.innerHTML=md(L().hola);if(S.idioma!=='es'){const c=log.querySelector('.chips');if(c)c.remove()}}
+ eqB.onclick=()=>{S.form=1;save();formulario()};
+ function pintar(){log.innerHTML='';bubble('b',L().hola).dataset.hola=1;if(!S.msgs.length)chips();S.msgs.forEach(m=>bubble(m.r,m.t));if(S.form===1)formulario();textos()}
  function abrir(){box.classList.add('on');box.setAttribute('aria-hidden','false');btn.classList.add('off');btn.setAttribute('aria-expanded','true');S.abierto=true;save();setTimeout(()=>ta.focus(),300);if(!S.visto){S.visto=1;save();ev('chat_open',{})}}
  function cerrar(){box.classList.remove('on');box.setAttribute('aria-hidden','true');btn.classList.remove('off');btn.setAttribute('aria-expanded','false');S.abierto=false;save();btn.focus()}
  log.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||a.target==='_blank'||typeof route!=='function'||e.metaKey||e.ctrlKey)return;e.preventDefault();history.pushState({},'',a.getAttribute('href'));route();if(innerWidth<=600)cerrar()});
@@ -2224,7 +2228,7 @@ selSync();
    const j=await pedir(t,historial);dots.remove();
    if(j.idioma&&j.idioma!==S.idioma){S.idioma=j.idioma;textos()}
    S.msgs.push({r:'b',t:j.respuesta});save();bubble('b',j.respuesta);
-   if(j.contacto&&S.form!==2){S.tipo=j.contacto;S.form=1;save();formulario()}
+   if(j.contacto){S.tipo=j.contacto;save();if(S.form===0){S.form=1;save();formulario()}}
   }catch(e){dots.remove();bubble('b',L().error)}
   ocupado=false;send.disabled=false;ta.focus();
  }
@@ -2241,7 +2245,7 @@ selSync();
    <p class="err" role="alert" hidden></p>
    <div class="bt"><button type="submit">${x.enviar}</button><button type="button" class="no">${x.no}</button></div>`;
   const $f=s=>f.querySelector(s),err=$f('.err');
-  $f('.no').onclick=()=>{f.remove();S.form=0;save()};
+  $f('.no').onclick=()=>{f.remove();S.form=3;save();textos()};
   f.onsubmit=async e=>{
    e.preventDefault();const n=$f('#mstc-n').value.trim(),em=$f('#mstc-e').value.trim(),te=$f('#mstc-t').value.trim();
    const emOk=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em),teOk=te.replace(/\D/g,'').length>=9;
@@ -2251,12 +2255,12 @@ selSync();
    try{
     const r=await fetch('/api/chat-lead/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tipo:S.tipo,nombre:n,email:emOk?em:'',telefono:teOk?te:'',consentimiento:true,idioma:S.idioma,pagina:location.href,historial:S.msgs.slice(-30),hp:$f('[name=web]').value})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(r.status);
-    f.remove();S.form=2;ev('generate_lead',{form_type:'chatbot_'+S.tipo});
+    f.remove();S.form=2;eqB.hidden=true;ev('generate_lead',{form_type:'chatbot_'+S.tipo});
     const msg=(S.tipo==='problema'?x.cierreProblema:j.fueraDeHorario?x.cierreFuera:x.cierre)+(j.prueba?'\n'+x.prueba:'');
     S.msgs.push({r:'b',t:msg});save();bubble('b',msg);
    }catch(er){err.textContent=x.errEnvio;err.hidden=false;b.disabled=false;b.textContent=x.enviar}
   };
-  log.appendChild(f);const lb=[...log.querySelectorAll('.m.b')].pop();log.scrollTop=lb?lb.offsetTop-log.offsetTop-8:log.scrollHeight;
+  log.appendChild(f);eqB.hidden=true;ev('chat_form_view',{form_type:'chatbot_'+S.tipo});const lb=[...log.querySelectorAll('.m.b')].pop();log.scrollTop=lb?lb.offsetTop-log.offsetTop-8:log.scrollHeight;
  }
  fin.onsubmit=e=>{e.preventDefault();const t=ta.value;ta.value='';ta.style.height='';const c=log.querySelector('.chips');if(c)c.remove();enviar(t)};
  ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();fin.requestSubmit()}});
