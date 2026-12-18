@@ -19,6 +19,7 @@ Todo `index.html` y `data.json` (diseño, textos, imágenes, rutas y mapas, y ta
 ## Lo único que no se toca sin Julen
 - `api/`, `lib/`, `vercel.json`, `package.json`: la descarga de Nego, el envío de formularios y las redirecciones de la web antigua.
 - En `index.html`, la función `lead(` (envío de formularios).
+- En `index.html`, el bloque entre `<!-- chatbot:inicio -->` y `<!-- chatbot:fin -->` (asistente de chat). Sus instrucciones y datos de la agencia están en `lib/chat-prompt.js`.
 - Los viajes (precios, días, itinerarios) **no se editan a mano**: vienen de Nego cada noche. Si un dato de un viaje está mal, se corrige en Nego.
 
 ## Si tocas cómo se asignan los viajes a países (negoMerge)
