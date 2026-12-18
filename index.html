@@ -1531,7 +1531,16 @@ const hcard=h=>`<a class="vc rv" href="#h-${h.s}"><div class="im"><img src="${W(
 const hotelsBlock=l=>`<section class="wrap sec2" style="padding-top:20px"><div class="sh"><h2>Alojamientos que recomendamos</h2></div><div class="hs">${l.map(s=>D.H.find(h=>h.s===s)).filter(Boolean).map(hcard).join('')}</div></section>`;
 function gen(k,title,cr,children){const g=D.G[k];if(!g)return notfound();const imgs=g.b.filter(b=>b.t==='img');const hero=imgs.find(i=>!/banner/i.test(i.src))||imgs[0];
  return `<section class="ph-hero" style="height:64vh"><div class="bgx">${heroImg(W(hero&&hero.src))}</div><div class="in">${crumbs(cr)}<h1>${esc(title||g.t)}</h1></div></section><section class="wrap sec2"><div class="prose rv">${blocks(g.b,b=>b!==hero&&b.t!=='h1')}</div></section>${children?`<section class="wrap sec2" style="padding-top:0"><div class="subs">${children.map(c=>D.G[c]?`<a class="tile" style="flex:none" href="#g-${c}"><div class="im"><img src="${W(firstImg(D.G[c].b))}" alt="" loading="lazy"><div class="tx"><b>${esc(D.G[c].t)}</b></div></div></a>`:'').join('')}</div></section>`:''}${band('Cuéntanos dónde te gustaría estudiar.','Te explicamos los programas y los pasos de la solicitud.')}`}
-function notfound(){return `<section class="wrap" style="padding:180px 0 120px"><h1 class="h2">No encontramos esta página</h1><p class="lead" style="margin:20px 0 30px">Puede que el enlace haya cambiado.</p><a class="btn" href="#">Volver al inicio</a></section>`}
+/* página no encontrada. En viajes que Nego ya no tiene, el servidor responde 404 (middleware.js);
+   aquí se añade noindex para cualquier página que no exista, y en viajes se ofrece su destino. */
+function notfound(){
+ const m=/^v-(.+)$/.exec(fromPath()||''),trip=!!m;
+ if(!trip||(D&&D.NEGO)){const r=document.createElement('meta');r.name='robots';r.content='noindex';r.dataset.nf='1';document.head.appendChild(r)}
+ if(trip){const o=D&&D.VOLD&&D.VOLD[m[1]],c=o&&o.c&&D.C[o.c];
+  document.title='Viaje no disponible · My Selection Travel';
+  return `<section class="wrap" style="padding:180px 0 120px"><h1 class="h2">Este viaje ya no está disponible</h1><p class="lead" style="margin:20px 0 30px">${o?esc(o.t)+' ya no está en nuestra programación. ':''}Te ayudamos a encontrar uno parecido.</p><div style="display:flex;flex-wrap:wrap;gap:12px">${c?`<a class="btn" href="#p-${esc(o.c)}">Ver viajes a ${esc(c.t)} ${ARR}</a><a class="btn ol" href="#viajes">Ver todos los viajes</a>`:`<a class="btn" href="#viajes">Ver todos los viajes ${ARR}</a>`}</div></section>`}
+ document.title='Página no encontrada · My Selection Travel';
+ return `<section class="wrap" style="padding:180px 0 120px"><h1 class="h2">No encontramos esta página</h1><p class="lead" style="margin:20px 0 30px">Puede que el enlace haya cambiado.</p><a class="btn" href="#">Volver al inicio</a></section>`}
 
 /* catálogo */
 function catalog(){const fq=$('#fq'),fr=$('#fr'),fd=$('#fd'),fo=$('#fo'),fl=$('#fl'),fc=$('#fc'),fm=$('#fm');let n=24;
@@ -1586,6 +1595,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a[data-k]');if(!
 addEventListener('popstate',()=>route());
 const SEO_T='My Selection Travel · Agencia de viajes en Puçol';
 function seo(h){
+ document.querySelectorAll('meta[data-nf]').forEach(x=>x.remove());
  let t='',d='';try{const m=h.match(/^([rpvtsbgh])-(.+)$/);
   if(m&&m[1]==='p'&&D.C[m[2]]){const c=D.C[m[2]];t=c.h1t||c.t;d=c.intro||''}
   else if(m&&m[1]==='v'&&D.V[m[2]]){const v=D.V[m[2]];t=v.t;d=v.ex||''}
@@ -1666,7 +1676,7 @@ const NEGO_ALIAS={'emiratos-arabes-unidos':'emiratos-arabes','holanda':'paises-b
 const NEGO_FIX={'joyas-del-este':'eeuu-este'};
 const NEGO_LOC=[[/norte de [aá]frica/i,'oriente-y-turquia'],[/oriente medio/i,'oriente-y-turquia'],[/[ií]ndico|islas ex[oó]ticas|ocean[ií]a/i,'pacifico-e-indico'],[/[aá]frica/i,'sur-de-africa'],[/extremo oriente|asia central/i,'asia-oriental-e-indochina'],[/sudeste asi[aá]tico/i,'sudeste-asiatico'],[/sub-?continente indio/i,'subcontinente-indio'],[/norteam[eé]rica/i,'norte-america'],[/centroam[eé]rica/i,'america-central-y-caribe'],[/sudam[eé]rica/i,'america-latina'],[/b[aá]lticos|n[oó]rdicos/i,'europa-norte'],[/europa/i,'europa-central']];
 function negoMerge(j){
- const old=D.V,base=k=>k.replace(/-?\d{2,4}(-\d{2,4})?$/,'');const oldC={};Object.keys(old).forEach(k=>{if(old[k].c)oldC[base(k)]=old[k].c});
+ const old=D.V;D.VOLD=old;const base=k=>k.replace(/-?\d{2,4}(-\d{2,4})?$/,'');const oldC={};Object.keys(old).forEach(k=>{if(old[k].c)oldC[base(k)]=old[k].c});
  const V={};
  Object.entries(j.V).forEach(([k,v])=>{
   const nc=NEGO_ALIAS[v.nd]||v.nd,oc=oldC[base(k)];let c=nc;/* el país antiguo solo afina dentro de la misma región (p. ej. Vietnam y Camboya); si es de otra región, manda Nego */if(oc&&D.C[oc]&&(!D.C[nc]||D.C[oc].r===D.C[nc].r))c=oc;if(NEGO_FIX[k])c=NEGO_FIX[k];if(!D.C[c])c=null;
@@ -1682,7 +1692,7 @@ function negoMerge(j){
  Object.values(groups).forEach(ks=>{if(ks.length<2)return;ks.sort((a,b)=>season(b,V[b])-season(a,V[a]));const keep=ks[0];
   ks.slice(1).forEach(k=>{if(season(k,V[k])<season(keep,V[keep])){alias[k]=keep;delete V[k]}})});
  D.VALIAS=alias;
- D.V=V;Object.keys(D.C).forEach(c=>D.C[c].v=[]);Object.entries(V).forEach(([k,v])=>{if(v.c)D.C[v.c].v.push(k)});
+ D.V=V;D.NEGO=1;Object.keys(D.C).forEach(c=>D.C[c].v=[]);Object.entries(V).forEach(([k,v])=>{if(v.c)D.C[v.c].v.push(k)});
 }
 function homeRoute(){try{
  const box=document.querySelector('#route .info');if(!box||!D||!D.V)return;
