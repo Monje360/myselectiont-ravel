@@ -17,7 +17,7 @@ Web en producción. Todo lo que llega a `main` se publica solo en myselectiontra
 Todo `index.html` y `data.json` (diseño, textos, imágenes, rutas y mapas, y también cómo se asignan los viajes de Nego a países/regiones en `negoMerge`, `NEGO_ALIAS`, `NEGO_FIX`), siempre que pase las comprobaciones de abajo. Después de publicar, deja un mensaje en ClickUp a Julen con qué has cambiado (aviso, no permiso).
 
 ## Lo único que no se toca sin Julen
-- `api/`, `lib/`, `vercel.json`, `package.json`: la descarga de Nego, el envío de formularios y las redirecciones de la web antigua.
+- `api/`, `lib/`, `middleware.js`, `vercel.json`, `package.json`: la descarga de Nego, el envío de formularios, las redirecciones de la web antigua y el 404 de los viajes que ya no existen.
 - En `index.html`, la función `lead(` (envío de formularios).
 - Los viajes (precios, días, itinerarios) **no se editan a mano**: vienen de Nego cada noche. Si un dato de un viaje está mal, se corrige en Nego.
 
