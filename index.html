@@ -2182,13 +2182,13 @@ selSync();
    intro:{viaje:'Déjanos tus datos y el equipo te escribe con una propuesta.',duda:'Déjanos tus datos y el equipo te contesta.',problema:'Déjanos tus datos y el equipo te llama lo antes posible. Si es urgente, llama al 961 10 41 85.'},
    nombre:'Nombre',email:'Email',tel:'Teléfono',uno:'Con el email o el teléfono es suficiente.',priv:'He leído la <a href="/politica-de-privacidad/" target="_blank" rel="noopener">política de privacidad</a> y acepto que My Selection Travel use estos datos para responder a mi consulta.',enviar:'Enviar al equipo',no:'Ahora no',enviando:'Enviando…',
    faltaNombre:'Escribe tu nombre.',faltaContacto:'Déjanos un email o un teléfono válido.',faltaPriv:'Necesitamos que aceptes la política de privacidad.',errEnvio:'No hemos podido enviarlo. Inténtalo de nuevo o escríbenos a info@myselectiontravel.com.',
-   cierre:'Perfecto, ya tiene el equipo tu consulta. Te escribirán en horario de oficina, de lunes a viernes. Gracias por contar con nosotros.',cierreFuera:'Perfecto, ya tiene el equipo tu consulta. Ahora la oficina está cerrada: te escribirán el siguiente día laborable. Gracias por contar con nosotros.',
+   cierre:'Perfecto, ya tiene el equipo tu consulta. Te escribirán en horario de oficina, de lunes a viernes. Gracias por contar con nosotros.',cierreFuera:'Perfecto, ya tiene el equipo tu consulta. Ahora la oficina está cerrada: te escribirán el siguiente día laborable. Gracias por contar con nosotros.',cierreProblema:'Ya tiene el equipo tu aviso y te contactarán lo antes posible. Si es urgente, llama al 961 10 41 85.',
    prueba:'(Prueba: este aviso solo ha llegado a julen@monje.io, no a la agencia.)',error:'No he podido responder ahora mismo. Inténtalo en un momento o llámanos al 961 10 41 85 (L–V 9:30–13:30 y 17:00–20:00).',rapido:'Vamos muy rápido. Espera un momento y seguimos, o llámanos al 961 10 41 85.'},
   en:{hola:"Hi, I'm the My Selection Travel assistant. Tell me what trip you have in mind and I'll help you shape it.",chips:[],ph:'Type your message…',pie:'AI assistant. It can make mistakes: the team confirms every detail.',
    intro:{viaje:'Leave your details and the team will write to you with a proposal.',duda:'Leave your details and the team will get back to you.',problema:'Leave your details and the team will call you as soon as possible. If it is urgent, call +34 961 10 41 85.'},
    nombre:'Name',email:'Email',tel:'Phone',uno:'Email or phone is enough.',priv:'I have read the <a href="/politica-de-privacidad/" target="_blank" rel="noopener">privacy policy</a> and agree that My Selection Travel may use these details to answer my enquiry.',enviar:'Send to the team',no:'Not now',enviando:'Sending…',
    faltaNombre:'Please enter your name.',faltaContacto:'Please leave a valid email or phone number.',faltaPriv:'Please accept the privacy policy.',errEnvio:"We couldn't send it. Please try again or write to info@myselectiontravel.com.",
-   cierre:'Perfect, the team now has your enquiry. They will write to you during office hours, Monday to Friday. Thank you for choosing us.',cierreFuera:'Perfect, the team now has your enquiry. The office is closed right now, so they will write to you on the next working day. Thank you for choosing us.',
+   cierre:'Perfect, the team now has your enquiry. They will write to you during office hours, Monday to Friday. Thank you for choosing us.',cierreFuera:'Perfect, the team now has your enquiry. The office is closed right now, so they will write to you on the next working day. Thank you for choosing us.',cierreProblema:'The team now has your message and will contact you as soon as possible. If it is urgent, call +34 961 10 41 85.',
    prueba:'(Test: this notice only went to julen@monje.io, not to the agency.)',error:"I can't reply right now. Please try again in a moment or call +34 961 10 41 85.",rapido:'We are going very fast. Wait a moment and we will carry on, or call +34 961 10 41 85.'}
  };
  const L=()=>T[S.idioma]||T.es;
@@ -2252,7 +2252,7 @@ selSync();
     const r=await fetch('/api/chat-lead/',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({tipo:S.tipo,nombre:n,email:emOk?em:'',telefono:teOk?te:'',consentimiento:true,idioma:S.idioma,pagina:location.href,historial:S.msgs.slice(-30),hp:$f('[name=web]').value})});
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(r.status);
     f.remove();S.form=2;ev('generate_lead',{form_type:'chatbot_'+S.tipo});
-    const msg=(j.fueraDeHorario?x.cierreFuera:x.cierre)+(j.prueba?'\n'+x.prueba:'');
+    const msg=(S.tipo==='problema'?x.cierreProblema:j.fueraDeHorario?x.cierreFuera:x.cierre)+(j.prueba?'\n'+x.prueba:'');
     S.msgs.push({r:'b',t:msg});save();bubble('b',msg);
    }catch(er){err.textContent=x.errEnvio;err.hidden=false;b.disabled=false;b.textContent=x.enviar}
   };
