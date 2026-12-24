@@ -1535,6 +1535,7 @@ function gen(k,title,cr,children){const g=D.G[k];if(!g)return notfound();const i
    aquí se añade noindex para cualquier página que no exista, y en viajes se ofrece su destino. */
 function notfound(){
  const m=/^v-(.+)$/.exec(fromPath()||''),trip=!!m;
+ if(trip&&D&&!D.NEGO&&!D.NEGOFAIL){D.WAIT=1;return `<section class="wrap" style="padding:200px 0"><p class="lead">Cargando el viaje…</p></section>`}
  if(!trip||(D&&D.NEGO)){const r=document.createElement('meta');r.name='robots';r.content='noindex';r.dataset.nf='1';document.head.appendChild(r)}
  if(trip){const o=D&&D.VOLD&&D.VOLD[m[1]],c=o&&o.c&&D.C[o.c];
   document.title='Viaje no disponible · My Selection Travel';
@@ -1596,6 +1597,7 @@ addEventListener('popstate',()=>route());
 const SEO_T='My Selection Travel · Agencia de viajes en Puçol';
 function seo(h){
  document.querySelectorAll('meta[data-nf]').forEach(x=>x.remove());
+ if(D)D.WAIT=0;
  let t='',d='';try{const m=h.match(/^([rpvtsbgh])-(.+)$/);
   if(m&&m[1]==='p'&&D.C[m[2]]){const c=D.C[m[2]];t=c.h1t||c.t;d=c.intro||''}
   else if(m&&m[1]==='v'&&D.V[m[2]]){const v=D.V[m[2]];t=v.t;d=v.ex||''}
@@ -1706,7 +1708,12 @@ function homeRoute(){try{
 }catch(e){}}
 const negoP=fetch('/nego.json').then(r=>r.ok?r.json():null).catch(()=>null);
 const negoT=new Promise(res=>setTimeout(()=>res(null),4500));
-fetch('/data.json').then(r=>r.json()).then(async j=>{D=j;const n=await Promise.race([negoP,negoT]);if(n&&n.V&&Object.keys(n.V).length>20){try{negoMerge(n)}catch(e){D=j}}homeRoute();D.R.forEach(r=>RI[r.s]=r);menus();linkify(document);if(fromPath())route()}).catch(()=>{});
+/* si Nego tarda más de 4,5 s se pinta con data.json, pero se sigue esperando: cuando llega se mezcla y se repinta
+   la página si muestra viajes (así un viaje que existe nunca se queda en "no encontrado") */
+const negoLate=()=>negoP.then(n=>{if(!D||D.NEGO)return;const h=fromPath()||'';
+ if(n&&n.V&&Object.keys(n.V).length>20){try{negoMerge(n)}catch(e){}}if(!D.NEGO)D.NEGOFAIL=1;
+ homeRoute();if(/^([vpr]-|viajes$|seleccion$)/.test(h)&&(D.WAIT||window.scrollY<300))route()});
+fetch('/data.json').then(r=>r.json()).then(async j=>{D=j;const n=await Promise.race([negoP,negoT]);if(n&&n.V&&Object.keys(n.V).length>20){try{negoMerge(n)}catch(e){D=j}}else negoLate();homeRoute();D.R.forEach(r=>RI[r.s]=r);menus();linkify(document);if(fromPath())route()}).catch(()=>{});
 if(fromPath())route();
 
 /* ===== recursos creativos ===== */
