@@ -62,7 +62,7 @@ for (const esc of ESCENARIOS) {
     if (j.respuesta) historial.push({ r: 'b', t: j.respuesta });
     const fallos = revisar(esc, i, estado, j);
     total++; if (fallos.length) malos++;
-    console.log(`> ${m}\n< ${j.respuesta || j.error}\n${fallos.length ? '  ✗ ' + fallos.join(' · ') : '  ✓ bien'}`);
+    console.log(`> ${m}\n< ${j.respuesta || j.error}${j.opciones && j.opciones.length ? '\n  [opciones: ' + j.opciones.join(' | ') + ']' : ''}\n${fallos.length ? '  ✗ ' + fallos.join(' · ') : '  ✓ bien'}`);
     await pausa(+(process.env.CHAT_PAUSA || 6000));
   }
 }
