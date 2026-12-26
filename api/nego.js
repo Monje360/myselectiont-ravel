@@ -46,6 +46,14 @@ export default async function handler(req, res) {
       contentType: 'application/xml; charset=utf-8',
       cacheControlMaxAge: 3600,
     });
+    // Lista de viajes que existen hoy: middleware.js la usa para responder 404 a los que ya no están.
+    await put('nego/viajes.json', JSON.stringify({ updated: catalog.updated || new Date().toISOString(), keys: Object.keys(catalog.V).sort() }), {
+      access: 'public',
+      addRandomSuffix: false,
+      allowOverwrite: true,
+      contentType: 'application/json; charset=utf-8',
+      cacheControlMaxAge: 300,
+    });
     return res.status(200).json({ ok: true, programas: catalog.n, destinos: catalog.destinos, errores: catalog.errors.length, segundos: secs, url: blob.url });
   } catch (e) {
     console.error('[nego]', e.message);

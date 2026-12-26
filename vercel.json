@@ -156,6 +156,11 @@
    "source": "/wp-login.php",
    "destination": "/",
    "statusCode": 301
+  },
+  {
+   "source": "/los-trenes-en-japon/",
+   "destination": "/blog/viajar-en-tren-por-japon/",
+   "statusCode": 301
   }
  ],
  "rewrites": [
@@ -191,6 +196,15 @@
     {
      "key": "X-Robots-Tag",
      "value": "noindex, nofollow"
+    }
+   ]
+  },
+  {
+   "source": "/(sitemap[a-z-]*\\.xml|nego\\.json|data\\.json|api/.*)",
+   "headers": [
+    {
+     "key": "X-Robots-Tag",
+     "value": "noindex"
     }
    ]
   }
