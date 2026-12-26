@@ -2177,11 +2177,22 @@ selSync();
 #mstc .pie{font-size:11.5px;color:var(--grey);text-align:center;padding:0 12px 8px;background:var(--soft)}
 #mstc .pie .eq{display:block;margin:0 auto 4px;border:0;background:none;color:var(--graphite);font:500 12.5px var(--sans);text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:2px}
 #mstc .pie .eq[hidden]{display:none}
-@media (max-width:600px){#mstc{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}#mstc-btn span{display:none}#mstc-btn{padding:15px}}
+#mstc .acc{display:flex;gap:6px;flex:none}
+#mstc .rs{width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:17px;cursor:pointer}
+#mstc .rs[hidden]{display:none}
+#mstc .chips.op{align-self:flex-start;max-width:92%}
+#mstc-tz{position:fixed;right:20px;bottom:84px;z-index:95;max-width:270px;background:var(--white);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(14,13,12,.16);display:flex;align-items:flex-start;gap:4px;padding:4px 4px 4px 0;opacity:0;transform:translateY(8px);transition:opacity .4s var(--e),transform .5s var(--e)}
+#mstc-tz.on{opacity:1;transform:none}
+#mstc-tz[hidden]{display:none}
+#mstc-tz .tzt{flex:1;border:0;background:none;text-align:left;font:14px/1.4 var(--sans);color:var(--ink);padding:10px 4px 10px 14px;cursor:pointer}
+#mstc-tz .tzx{border:0;background:none;color:var(--grey);font-size:18px;line-height:1;padding:6px 8px;cursor:pointer}
+@media (max-width:600px){#mstc{right:0;bottom:0;width:100vw;height:100dvh;border-radius:0;border:0}#mstc-btn span{display:none}#mstc-btn{padding:15px}#mstc-in textarea,#mstc form.ct input[type=text],#mstc form.ct input[type=tel],#mstc form.ct input[type=email]{font-size:16px}#mstc-tz{bottom:80px;right:16px;max-width:calc(100vw - 32px)}}
+@media (prefers-reduced-motion:reduce){#mstc,#mstc-btn,#mstc-tz{transition:none}#mstc .m.dots i{animation:none}}
 </style>
 <button id="mstc-btn" type="button" aria-controls="mstc" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.7A8 8 0 1 1 21 12z"/></svg><span>¿Te ayudo con tu viaje?</span></button>
+<div id="mstc-tz" hidden><button type="button" class="tzt"></button><button type="button" class="tzx" aria-label="Cerrar aviso">×</button></div>
 <section id="mstc" role="dialog" aria-label="Asistente de viajes" aria-hidden="true">
- <header><div><b>Tu próximo viaje</b><span class="tag" hidden>Demo</span><small>Asistente de My Selection Travel</small></div><button class="x" type="button" aria-label="Cerrar">×</button></header>
+ <header><div><b>Tu próximo viaje</b><span class="tag" hidden>Demo</span><small class="sub">Asistente de My Selection Travel</small></div><div class="acc"><button class="rs" type="button" hidden>↺</button><button class="x" type="button" aria-label="Cerrar">×</button></div></header>
  <div id="mstc-log" aria-live="polite"></div>
  <form id="mstc-in" autocomplete="off"><textarea rows="1" maxlength="600" placeholder="Escribe tu mensaje…" aria-label="Tu mensaje"></textarea><button type="submit" aria-label="Enviar"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></form>
  <div class="pie"><button type="button" class="eq"></button><span class="pt"></span></div>
@@ -2197,13 +2208,13 @@ selSync();
  const save=()=>{try{sessionStorage.setItem(K,JSON.stringify(S))}catch(e){}};
  /* textos de la interfaz en español e inglés; el bot responde solo en el idioma del visitante */
  const T={
-  es:{hola:'Hola, soy el asistente de My Selection Travel. Cuéntame qué viaje tienes en mente y te ayudo a darle forma.',chips:['Quiero ideas para un viaje','Luna de miel','Ya tengo un viaje con vosotros'],ph:'Escribe tu mensaje…',eq:'Prefiero que me contacte el equipo',pie:'Asistente con IA. Puede equivocarse: el equipo confirma cada detalle.',
+  es:{hola:'Hola, soy el asistente de My Selection Travel. Cuéntame qué viaje tienes en mente y te ayudo a darle forma.',chips:['Quiero ideas para un viaje','Luna de miel','Ya tengo un viaje con vosotros'],ph:'Escribe tu mensaje…',eq:'Prefiero que me contacte el equipo',sub:'Asistente de My Selection Travel',subCerrado:'Oficina cerrada · te contestamos el siguiente día laborable',nueva:'Empezar de nuevo',tzViaje:'¿Te ayudo con este viaje? Cuéntame cuándo y con quién te gustaría ir.',tzDest:'¿Te ayudo a preparar este viaje? Cuéntame qué te apetece y te enseño opciones.',pie:'Asistente con IA. Puede equivocarse: el equipo confirma cada detalle.',
    intro:{viaje:'Déjanos tus datos y el equipo te escribe con una propuesta.',duda:'Déjanos tus datos y el equipo te contesta.',problema:'Déjanos tus datos y el equipo te llama lo antes posible. Si es urgente, llama al 961 10 41 85.'},
    nombre:'Nombre',email:'Email',tel:'Teléfono',uno:'Con el email o el teléfono es suficiente.',priv:'He leído la <a href="/politica-de-privacidad/" target="_blank" rel="noopener">política de privacidad</a> y acepto que My Selection Travel use estos datos para responder a mi consulta.',enviar:'Enviar al equipo',no:'Ahora no',enviando:'Enviando…',
    faltaNombre:'Escribe tu nombre.',faltaContacto:'Déjanos un email o un teléfono válido.',faltaPriv:'Necesitamos que aceptes la política de privacidad.',errEnvio:'No hemos podido enviarlo. Inténtalo de nuevo o escríbenos a info@myselectiontravel.com.',
    cierre:'Perfecto, ya tiene el equipo tu consulta. Te escribirán en horario de oficina, de lunes a viernes. Gracias por contar con nosotros.',cierreFuera:'Perfecto, ya tiene el equipo tu consulta. Ahora la oficina está cerrada: te escribirán el siguiente día laborable. Gracias por contar con nosotros.',cierreProblema:'Ya tiene el equipo tu aviso y te contactarán lo antes posible. Si es urgente, llama al 961 10 41 85.',
    prueba:'(Prueba: este aviso solo ha llegado a julen@monje.io, no a la agencia.)',error:'No he podido responder ahora mismo. Inténtalo en un momento o llámanos al 961 10 41 85 (L–V 9:30–13:30 y 17:00–20:00).',rapido:'Vamos muy rápido. Espera un momento y seguimos, o llámanos al 961 10 41 85.'},
-  en:{hola:"Hi, I'm the My Selection Travel assistant. Tell me what trip you have in mind and I'll help you shape it.",chips:[],ph:'Type your message…',eq:'I would rather the team contacted me',pie:'AI assistant. It can make mistakes: the team confirms every detail.',
+  en:{hola:"Hi, I'm the My Selection Travel assistant. Tell me what trip you have in mind and I'll help you shape it.",chips:[],ph:'Type your message…',eq:'I would rather the team contacted me',sub:'My Selection Travel assistant',subCerrado:'Office closed · we will reply on the next working day',nueva:'Start again',tzViaje:'',tzDest:'',pie:'AI assistant. It can make mistakes: the team confirms every detail.',
    intro:{viaje:'Leave your details and the team will write to you with a proposal.',duda:'Leave your details and the team will get back to you.',problema:'Leave your details and the team will call you as soon as possible. If it is urgent, call +34 961 10 41 85.'},
    nombre:'Name',email:'Email',tel:'Phone',uno:'Email or phone is enough.',priv:'I have read the <a href="/politica-de-privacidad/" target="_blank" rel="noopener">privacy policy</a> and agree that My Selection Travel may use these details to answer my enquiry.',enviar:'Send to the team',no:'Not now',enviando:'Sending…',
    faltaNombre:'Please enter your name.',faltaContacto:'Please leave a valid email or phone number.',faltaPriv:'Please accept the privacy policy.',errEnvio:"We couldn't send it. Please try again or write to info@myselectiontravel.com.",
@@ -2222,13 +2233,20 @@ selSync();
  function chipsPagina(){const p=location.pathname,base=L().chips;if(S.idioma!=='es')return base;if(/^\/viajes\/[^/]+\/?$/.test(p))return ['Me interesa este viaje',base[0],base[2]];if(/^\/destinos\/[^/]+\/?$/.test(p))return ['Me interesa este destino',base[0],base[2]];return base}
  function chips(){const c=document.createElement('div');c.className='chips';chipsPagina().forEach(x=>{const b=document.createElement('button');b.type='button';b.textContent=x;b.onclick=()=>{c.remove();enviar(x)};c.appendChild(b)});if(c.children.length)log.appendChild(c)}
  const eqB=box.querySelector('.pie .eq');
- function textos(){ta.placeholder=L().ph;box.querySelector('.pie .pt').textContent=L().pie;eqB.textContent=L().eq;eqB.hidden=S.form===2||!!log.querySelector('form.ct');const g=log.querySelector('[data-hola]');if(g)g.innerHTML=md(L().hola);if(S.idioma!=='es'){const c=log.querySelector('.chips');if(c)c.remove()}}
+ const rsB=box.querySelector('.rs');
+ function abierta(){try{const p=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/Madrid',weekday:'short',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date()).map(x=>[x.type,x.value]));if(p.weekday==='Sat'||p.weekday==='Sun')return false;const m=(+p.hour%24)*60+ +p.minute;return(m>=570&&m<810)||(m>=1020&&m<1200)}catch(e){return true}}
+ function textos(){box.querySelector('.sub').textContent=abierta()?L().sub:L().subCerrado;rsB.hidden=!S.msgs.length;rsB.title=L().nueva;rsB.setAttribute('aria-label',L().nueva);ta.placeholder=L().ph;box.querySelector('.pie .pt').textContent=L().pie;eqB.textContent=L().eq;eqB.hidden=S.form===2||!!log.querySelector('form.ct');const g=log.querySelector('[data-hola]');if(g)g.innerHTML=md(L().hola);if(S.idioma!=='es'){const c=log.querySelector('.chips');if(c)c.remove()}}
  eqB.onclick=()=>{S.form=1;save();formulario()};
+ rsB.onclick=()=>{const r=crypto.getRandomValues(new Uint8Array(12));S={sesion:'w'+Array.from(r,b=>b.toString(16).padStart(2,'0')).join(''),msgs:[],abierto:true,form:0,tipo:'viaje',idioma:S.idioma,visto:1};save();pintar();ta.focus();ev('chat_reset',{})};
  function pintar(){log.innerHTML='';bubble('b',L().hola).dataset.hola=1;if(!S.msgs.length)chips();S.msgs.forEach(m=>bubble(m.r,m.t));if(S.form===1)formulario();textos()}
- function abrir(){if(!S.msgs.length){const c=log.querySelector('.chips');if(c)c.remove();chips()}if(innerWidth<=600)document.documentElement.style.overflow='hidden';box.classList.add('on');box.setAttribute('aria-hidden','false');btn.classList.add('off');btn.setAttribute('aria-expanded','true');S.abierto=true;save();setTimeout(()=>ta.focus(),300);if(!S.visto){S.visto=1;save();ev('chat_open',{})}}
+ function abrir(){if(!tz.hidden)quitarTz();if(!S.msgs.length){const c=log.querySelector('.chips');if(c)c.remove();chips()}if(innerWidth<=600)document.documentElement.style.overflow='hidden';box.classList.add('on');box.setAttribute('aria-hidden','false');btn.classList.add('off');btn.setAttribute('aria-expanded','true');S.abierto=true;save();setTimeout(()=>ta.focus(),300);if(!S.visto){S.visto=1;save();ev('chat_open',{})}}
  function cerrar(){document.documentElement.style.overflow='';box.classList.remove('on');box.setAttribute('aria-hidden','true');btn.classList.remove('off');btn.setAttribute('aria-expanded','false');S.abierto=false;save();btn.focus()}
  log.addEventListener('click',e=>{const a=e.target.closest('a[href^="/"]');if(!a||a.target==='_blank'||typeof route!=='function'||e.metaKey||e.ctrlKey)return;e.preventDefault();history.pushState({},'',a.getAttribute('href'));route();if(innerWidth<=600)cerrar()});
  btn.onclick=abrir;box.querySelector('.x').onclick=cerrar;
+ const tz=document.getElementById('mstc-tz');
+ function quitarTz(){tz.classList.remove('on');setTimeout(()=>{tz.hidden=true},400);try{sessionStorage.setItem('mstTz','1')}catch(e){}}
+ tz.querySelector('.tzt').onclick=()=>{quitarTz();abrir();ev('chat_teaser_click',{})};tz.querySelector('.tzx').onclick=quitarTz;
+ setTimeout(()=>{let visto=false;try{visto=!!sessionStorage.getItem('mstTz')}catch(e){}const p=location.pathname,txt=/^\/viajes\/[^/]+\/?$/.test(p)?L().tzViaje:/^\/destinos\/[^/]+\/?$/.test(p)?L().tzDest:'';if(visto||S.visto||S.msgs.length||box.classList.contains('on')||!txt)return;tz.querySelector('.tzt').textContent=txt;tz.hidden=false;requestAnimationFrame(()=>tz.classList.add('on'));ev('chat_teaser_view',{})},20000);
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box.classList.contains('on'))cerrar()});
  let ocupado=false;
  async function pedir(mensaje,historial,intento){
@@ -2239,6 +2257,9 @@ selSync();
  }
  async function enviar(t){
   t=String(t||'').trim();if(!t||ocupado)return;ocupado=true;send.disabled=true;
+  log.querySelectorAll('.chips').forEach(c=>c.remove());
+  const em=(t.match(/[^\s@<>]+@[^\s@<>]+\.[a-z]{2,}/i)||[''])[0],tel=(t.match(/(?:\+?\d[\d .-]{7,}\d)/)||[''])[0];
+  if(em||tel.replace(/\D/g,'').length>=9)S.pref={email:em,tel:tel.replace(/\D/g,'').length>=9?tel:''};
   const historial=S.msgs.slice(-16);
   S.msgs.push({r:'u',t});save();bubble('u',t);ev('chat_message',{});
   const dots=bubble('b','');dots.classList.add('dots');dots.innerHTML='<i></i><i></i><i></i>';
@@ -2247,6 +2268,8 @@ selSync();
    if(j.idioma&&j.idioma!==S.idioma){S.idioma=j.idioma;textos()}
    S.msgs.push({r:'b',t:j.respuesta});save();bubble('b',j.respuesta);
    if(j.contacto){S.tipo=j.contacto;save();if(S.form===0){S.form=1;save();formulario()}}
+   else if(S.pref&&S.form!==2&&S.form!==1){S.form=1;save();formulario()}
+   else if(Array.isArray(j.opciones)&&j.opciones.length&&S.form!==1){const c=document.createElement('div');c.className='chips op';j.opciones.slice(0,4).forEach(o=>{const b2=document.createElement('button');b2.type='button';b2.textContent=o;b2.onclick=()=>{ev('chat_quick_reply',{});enviar(o)};c.appendChild(b2)});log.appendChild(c);log.scrollTop=log.scrollHeight}
   }catch(e){dots.remove();bubble('b',L().error)}
   ocupado=false;send.disabled=false;ta.focus();
  }
@@ -2263,6 +2286,7 @@ selSync();
    <p class="err" role="alert" hidden></p>
    <div class="bt"><button type="submit">${x.enviar}</button><button type="button" class="no">${x.no}</button></div>`;
   const $f=s=>f.querySelector(s),err=$f('.err');
+  if(S.pref){if(S.pref.email)$f('#mstc-e').value=S.pref.email;if(S.pref.tel)$f('#mstc-t').value=S.pref.tel}
   $f('.no').onclick=()=>{f.remove();S.form=3;save();textos()};
   f.onsubmit=async e=>{
    e.preventDefault();const n=$f('#mstc-n').value.trim(),em=$f('#mstc-e').value.trim(),te=$f('#mstc-t').value.trim();

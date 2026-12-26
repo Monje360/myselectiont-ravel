@@ -31,9 +31,22 @@ export function idioma(txt) {
   return en >= 2 && en > es ? 'en' : 'es';
 }
 
+// Solo se aceptan peticiones desde la propia web (o sus vistas previas de Vercel), para que nadie gaste
+// el cupo de IA llamando a la API desde fuera. Sin cabecera Origin solo se permite fuera de producción (pruebas).
+export function origenPermitido(req) {
+  const o = String(req.headers.origin || '');
+  if (!o) return process.env.VERCEL_ENV !== 'production';
+  try {
+    const h = new URL(o).hostname;
+    return h === 'myselectiontravel.com' || h.endsWith('.myselectiontravel.com') || (h.endsWith('.vercel.app') && h.startsWith('myselectiontravel')) || h === 'localhost';
+  } catch { return false; }
+}
+
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
+
+  if (!origenPermitido(req)) return res.status(403).json({ error: 'Origen no permitido' });
 
   const url = process.env.CHAT_WEBHOOK_URL;
   const key = process.env.CHAT_WEBHOOK_KEY;
@@ -90,6 +103,10 @@ export default async function handler(req, res) {
     // Freno: el formulario de viaje no sale en el primer mensaje salvo que el visitante pida contacto, precio o reserva.
     const turnosUsuario = historial.filter(x => x.r === 'u').length + 1;
     if (contacto === 'viaje' && turnosUsuario < 2 && !/llam|contact|presupuest|reserv|precio|cu[aá]nto|hablar|tel[eé]fono|email|correo|call|quote|book|price|how much|phone/i.test(mensaje)) contacto = null;
+    let opciones = [];
+    const mo = respuesta.match(/\[\[OPCIONES:([^\]]*)\]\]/i);
+    if (mo && !contacto) opciones = mo[1].split('|').map(x => x.replace(/[\[\]<>]/g, '').trim()).filter(x => x && x.length <= 40).slice(0, 4);
+    respuesta = respuesta.replace(/\s*\[\[OPCIONES:[^\]]*\]\]\s*/gi, '\n');
     respuesta = respuesta.replace(/\s*\[\[CONTACTO[^\]]*\]\]\s*/gi, '\n').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/[ \t]+\n/g, '\n').replace(/\n{2,}/g, '\n').trim();
     // Si hay formulario y el texto no lo anuncia, se añade una frase fija para que se entienda.
     if (contacto && respuesta && !/equipo|team|datos|details/i.test(respuesta)) {
@@ -100,9 +117,10 @@ export default async function handler(req, res) {
       if (!contacto) throw new Error('respuesta vacía');
       respuesta = idioma(mensaje) === 'en' ? 'Of course. Leave your details below and the team will get back to you.' : 'Claro. Déjame tus datos aquí abajo y el equipo te contesta.';
     }
-    const malas = PROHIBIDAS.filter(p => new RegExp(`(^|[^a-záéíóúñ])${p}`, 'i').test(respuesta));
+    const sinEnlaces = respuesta.replace(/\[[^\]]*\]\([^)]*\)/g, '');
+    const malas = PROHIBIDAS.filter(p => new RegExp(`(^|[^a-záéíóúñ])${p}`, 'i').test(sinEnlaces));
     if (malas.length) console.warn('[chat] palabras prohibidas en la respuesta:', malas.join(', '));
-    return res.status(200).json({ ok: true, respuesta, contacto, idioma: idioma(mensaje) });
+    return res.status(200).json({ ok: true, respuesta, contacto, opciones, idioma: idioma(mensaje) });
   } catch (e) {
     console.error('[chat]', e.message);
     return res.status(502).json({ error: 'No se pudo responder' });

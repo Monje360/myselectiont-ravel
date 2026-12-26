@@ -6,6 +6,7 @@
 // Variables: CHAT_LEAD_WEBHOOK_URL y CHAT_WEBHOOK_KEY (la misma clave que el chat).
 
 import { enHorario } from '../lib/chat-prompt.js';
+import { origenPermitido } from './chat.js';
 
 const ips = new Map();
 const MAX_IP_HORA = 10;
@@ -27,6 +28,8 @@ async function planB(p) {
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
+
+  if (!origenPermitido(req)) return res.status(403).json({ error: 'Origen no permitido' });
 
   const url = process.env.CHAT_LEAD_WEBHOOK_URL;
   const key = process.env.CHAT_WEBHOOK_KEY;
