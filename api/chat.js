@@ -86,20 +86,27 @@ export default async function handler(req, res) {
 
   try {
     const ctx = await contexto({ consulta, pagina: String(body.pagina || '').slice(0, 300), precios });
-    const ac = new AbortController();
-    const t = setTimeout(() => ac.abort(), 55000);
-    const r = await fetch(url, {
-      method: 'POST',
-      headers: { 'content-type': 'application/json', 'x-mst-key': key },
-      body: JSON.stringify({ sesion, contents, sistema: instrucciones({ contexto: ctx.texto, precios, fecha, enHorario: enHorario(), idioma: idioma(mensaje) }) }),
-      signal: ac.signal,
-    });
-    clearTimeout(t);
-    if (!r.ok) throw new Error(`n8n respondió ${r.status}`);
-    const j = await r.json().catch(() => ({}));
-    let respuesta = String(j.respuesta || '').trim();
-    if (!j.ok || !respuesta) throw new Error('n8n sin respuesta' + (j.fin ? ` (${j.fin})` : ''));
-    if (j.fin && j.fin !== 'STOP') console.warn('[chat] respuesta terminada por', j.fin);
+    const sistema = instrucciones({ contexto: ctx.texto, precios, fecha, enHorario: enHorario(), idioma: idioma(mensaje) });
+    const preguntar = async (cont, ms) => {
+      const ac = new AbortController();
+      const t = setTimeout(() => ac.abort(), ms);
+      try {
+        const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-mst-key': key }, body: JSON.stringify({ sesion, contents: cont, sistema }), signal: ac.signal });
+        if (!r.ok) throw new Error(`n8n respondió ${r.status}`);
+        const j = await r.json().catch(() => ({}));
+        const txt = String(j.respuesta || '').trim();
+        if (!j.ok || !txt) throw new Error('n8n sin respuesta' + (j.fin ? ` (${j.fin})` : ''));
+        if (j.fin && j.fin !== 'STOP') console.warn('[chat] respuesta terminada por', j.fin);
+        return txt;
+      } finally { clearTimeout(t); }
+    };
+    let respuesta = await preguntar(contents, 50000);
+    // Si la respuesta se queda en un resumen (sin pregunta ni paso al equipo), se pide otra vez con un recordatorio.
+    if (!respuesta.includes('?') && !/\[\[CONTACTO/i.test(respuesta)) {
+      const aviso = idioma(mensaje) === 'en' ? '(Remember: end with one question to move forward, or offer to pass the enquiry to the team with the marker.)' : '(Recuerda: termina con una sola pregunta para avanzar o, si ya tienes los datos obligatorios, ofrece pasar la consulta al equipo con la marca.)';
+      const otra = contents.slice(0, -1).concat([{ role: 'user', parts: [{ text: contents[contents.length - 1].parts[0].text + '\n\n' + aviso }] }]);
+      try { const r2 = await preguntar(otra, 15000); if (r2.includes('?') || /\[\[CONTACTO/i.test(r2)) respuesta = r2; } catch (e) { console.warn('[chat] segundo intento', e.message); }
+    }
     const m = respuesta.match(/\[\[CONTACTO(?::(viaje|duda|problema))?\]\]/i);
     let contacto = m ? (m[1] || 'viaje').toLowerCase() : null;
     // Freno: el formulario de viaje no sale en el primer mensaje salvo que el visitante pida contacto, precio o reserva.
