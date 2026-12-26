@@ -4,7 +4,7 @@
 // que llama a Gemini. n8n no guarda memoria: la conversación viaja entera en cada mensaje.
 // Variables: CHAT_WEBHOOK_URL y CHAT_WEBHOOK_KEY. CHAT_PRECIOS=0 quita los precios "desde".
 
-import { contexto } from '../lib/chat-kb.js';
+import { contexto, precargar } from '../lib/chat-kb.js';
 import { instrucciones, enHorario, PROHIBIDAS } from '../lib/chat-prompt.js';
 
 const MAX_LEN = 600;        // caracteres por mensaje del visitante
@@ -44,6 +44,8 @@ export function origenPermitido(req) {
 
 export default async function handler(req, res) {
   res.setHeader('cache-control', 'no-store');
+  // GET al abrir el chat: despierta la función y carga el catálogo antes de que el visitante escriba.
+  if (req.method === 'GET') { try { await precargar(); } catch {} return res.status(204).end(); }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Método no permitido' });
 
   if (!origenPermitido(req)) return res.status(403).json({ error: 'Origen no permitido' });

@@ -6,7 +6,7 @@ Chat con IA que atiende a los visitantes como una agente de viajes, recomienda v
 
 1. El visitante escribe en el chat (bloque `chatbot:inicio` / `chatbot:fin` de `index.html`). La conversación se guarda solo en su navegador durante la sesión.
 2. `api/chat.js` busca en el catálogo los viajes que encajan (`lib/chat-kb.js`), monta las instrucciones (`lib/chat-prompt.js`) y lo manda todo a n8n.
-3. n8n, flujo **My Selection Travel · Chatbot web**: pide la respuesta a Gemini 3.6 Flash. Si no contesta en 15 s o no tiene cupo, contesta Gemini 3.5 Flash-Lite.
+3. n8n, flujo **My Selection Travel · Chatbot web**: pide la respuesta a Gemini 3.5 Flash-Lite (rápido). Si falla o no tiene cupo, contesta Gemini 3.6 Flash. Con la facturación activada se puede poner 3.6 Flash de principal (responde algo mejor; en el plan gratuito tarda 10-15 s).
 4. Cuando hay interés, el bot saca un formulario (nombre + email o teléfono + casilla de privacidad). `api/chat-lead.js` lo envía al flujo **My Selection Travel · Consultas del chatbot**. Ese flujo saca un resumen de una línea, lo guarda en la hoja «Solicitudes web» y manda un email a info@ (PRIORITARIO si es un cliente con un problema).
 5. Si algo falla, el flujo **My Selection Travel · Avisos de error del chatbot** avisa a julen@monje.io. Si falla la entrega del chat, la consulta entra por el flujo de los formularios de la web para no perderla.
 
