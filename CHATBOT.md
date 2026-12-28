@@ -7,7 +7,8 @@ Chat con IA que atiende a los visitantes como una agente de viajes, recomienda v
 1. El visitante escribe en el chat (bloque `chatbot:inicio` / `chatbot:fin` de `index.html`). La conversación se guarda solo en su navegador durante la sesión.
 2. `api/chat.js` busca en el catálogo los viajes que encajan (`lib/chat-kb.js`), monta las instrucciones (`lib/chat-prompt.js`) y lo manda todo a n8n.
 3. n8n, flujo **My Selection Travel · Chatbot web**: pide la respuesta a Gemini 3.5 Flash-Lite (rápido). Si falla o no tiene cupo, contesta Gemini 3.6 Flash. Con la facturación activada se puede poner 3.6 Flash de principal (responde algo mejor; en el plan gratuito tarda 10-15 s).
-4. Cuando hay interés, el bot saca un formulario (nombre + email o teléfono + casilla de privacidad). `api/chat-lead.js` lo envía al flujo **My Selection Travel · Consultas del chatbot**. Ese flujo saca un resumen de una línea, lo guarda en la hoja «Solicitudes web» y manda un email a info@ (PRIORITARIO si es un cliente con un problema).
+   Los viajes que recomienda salen también como tarjetas con foto, días y precio «desde».
+4. Cuando hay interés, el bot saca un formulario (nombre + email o teléfono, franja para llamar opcional + casilla de privacidad). `api/chat-lead.js` lo envía al flujo **My Selection Travel · Consultas del chatbot**. Ese flujo saca un resumen de una línea, lo guarda en la hoja «Solicitudes web» y manda un email a info@ (PRIORITARIO si es un cliente con un problema).
 5. Si algo falla, el flujo **My Selection Travel · Avisos de error del chatbot** avisa a julen@monje.io. Si falla la entrega del chat, la consulta entra por el flujo de los formularios de la web para no perderla.
 
 En las vistas previas de Vercel todo es **modo prueba**: las consultas solo llegan a julen@monje.io y no se escriben en la hoja.
@@ -44,4 +45,4 @@ Con unas 5 conversaciones al mes, el coste de Gemini es de céntimos (menos de 1
 
 ## Analítica (solo si el visitante acepta las cookies)
 
-`chat_open`, `chat_message`, `chat_quick_reply`, `chat_teaser_view`, `chat_teaser_click`, `chat_form_view`, `chat_reset` y `generate_lead` con `form_type` `chatbot_viaje`, `chatbot_duda` o `chatbot_problema`.
+`chat_open`, `chat_message`, `chat_quick_reply`, `chat_trip_click`, `chat_teaser_view`, `chat_teaser_click`, `chat_form_view`, `chat_reset` y `generate_lead` con `form_type` `chatbot_viaje`, `chatbot_duda` o `chatbot_problema`.

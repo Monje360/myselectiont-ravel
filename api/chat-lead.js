@@ -16,7 +16,7 @@ async function planB(p) {
   const key = process.env.LEAD_WEBHOOK_KEY;
   if (!url || !key) return false;
   try {
-    const datos = { Nombre: p.nombre, Email: p.email, 'Teléfono': p.telefono, 'Tipo de consulta': p.tipo, 'Conversación': p.conversacion.slice(0, 1900) };
+    const datos = { Nombre: p.nombre, Email: p.email, 'Teléfono': p.telefono, 'Mejor momento para llamar': p.franja, 'Tipo de consulta': p.tipo, 'Conversación': p.conversacion.slice(0, 1900) };
     Object.keys(datos).forEach(k => { if (!datos[k]) delete datos[k]; });
     const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json', 'x-mst-key': key }, body: JSON.stringify({ tipo: p.tipo === 'problema' ? 'PRIORITARIO · Chat web' : 'Chat web', pagina: p.pagina, datos }) });
     const j = await r.json().catch(() => ({}));
@@ -65,6 +65,7 @@ export default async function handler(req, res) {
     nombre,
     email: emailOk ? email : '',
     telefono: telOk ? telefono : '',
+    franja: ['Por la mañana', 'Por la tarde', 'Morning', 'Afternoon'].includes(body.franja) ? body.franja : '',
     idioma: body.idioma === 'en' ? 'en' : 'es',
     pagina: txt(body.pagina, 300),
     conversacion,

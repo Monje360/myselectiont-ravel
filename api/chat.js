@@ -4,7 +4,7 @@
 // que llama a Gemini. n8n no guarda memoria: la conversación viaja entera en cada mensaje.
 // Variables: CHAT_WEBHOOK_URL y CHAT_WEBHOOK_KEY. CHAT_PRECIOS=0 quita los precios "desde".
 
-import { contexto, precargar } from '../lib/chat-kb.js';
+import { contexto, precargar, fichas } from '../lib/chat-kb.js';
 import { instrucciones, enHorario, PROHIBIDAS } from '../lib/chat-prompt.js';
 
 const MAX_LEN = 600;        // caracteres por mensaje del visitante
@@ -129,7 +129,9 @@ export default async function handler(req, res) {
     const sinEnlaces = respuesta.replace(/\[[^\]]*\]\([^)]*\)/g, '');
     const malas = PROHIBIDAS.filter(p => new RegExp(`(^|[^a-záéíóúñ])${p}`, 'i').test(sinEnlaces));
     if (malas.length) console.warn('[chat] palabras prohibidas en la respuesta:', malas.join(', '));
-    return res.status(200).json({ ok: true, respuesta, contacto, opciones, idioma: idioma(mensaje) });
+    let viajes = [];
+    try { viajes = await fichas(respuesta, precios); } catch {}
+    return res.status(200).json({ ok: true, respuesta, contacto, opciones, viajes, idioma: idioma(mensaje) });
   } catch (e) {
     console.error('[chat]', e.message);
     return res.status(502).json({ error: 'No se pudo responder' });
