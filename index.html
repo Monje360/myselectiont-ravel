@@ -1166,7 +1166,7 @@ body.lock .selpill{transform:translateY(120px)}
 <section class="wrap sec2"><div class="sh"><h2 class="split">Para disfrutar mejor del viaje.</h2><a class="lk" href="#blog">Ver todos los artículos <svg class="arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div><div class="post-cards" id="hblog"></div></section>
 <div class="mq2 tk" aria-hidden="true"><div class="t"><span>Cuéntanos cómo te gustaría viajar</span><i>✶</i><span class="o">Atención personal en Puçol</span><i>✶</i><span>Cuéntanos cómo te gustaría viajar</span><i>✶</i><span class="o">Atención personal en Puçol</span><i>✶</i><span>Cuéntanos cómo te gustaría viajar</span><i>✶</i><span class="o">Atención personal en Puçol</span><i>✶</i><span>Cuéntanos cómo te gustaría viajar</span><i>✶</i><span class="o">Atención personal en Puçol</span><i>✶</i><span>Cuéntanos cómo te gustaría viajar</span><i>✶</i><span class="o">Atención personal en Puçol</span><i>✶</i><span>Cuéntanos cómo te gustaría viajar</span><i>✶</i><span class="o">Atención personal en Puçol</span><i>✶</i></div></div>
 <section class="end" id="fin"><button class="badge" type="button" data-search aria-label="Cuéntanos tu viaje"><svg class="ring" viewBox="0 0 132 132"><defs><path id="bc" d="M66,66 m-50,0 a50,50 0 1,1 100,0 a50,50 0 1,1 -100,0"/></defs><text><textPath href="#bc">CUÉNTANOS TU VIAJE · MY SELECTION · </textPath></text></svg><span class="ar"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg></span></button>
- <div class="bgi" id="endbg"><video class="vb" data-src="/v/v_aurora.mp4" data-src-m="/v/v_aurora_m.mp4" poster="/img/fin_aurora.webp" muted loop playsinline preload="none" aria-label="Aurora boreal"></video></div>
+ <div class="bgi" id="endbg"><video class="vb" data-src="/v/v_aurora.mp4" data-src-m="/v/v_aurora_m.mp4" data-poster="/img/fin_aurora.webp" muted loop playsinline preload="none" aria-label="Aurora boreal"></video></div>
  <div class="c"><h2 class="split">Cuéntanos cómo te gustaría viajar.</h2><button class="btn lt" type="button" data-search>Diseñar mi viaje <svg class="arr" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
 </section>
 </main>
@@ -1364,7 +1364,7 @@ const COL=[
  {k:'Navidad 2026',cap:'04 · Navidad 2026',h:'Otra forma de pasar la Navidad.',p:'Una ciudad entre luces, mercados navideños o unos días en paisajes de invierno. Te orientamos para elegir el destino y la salida de temporada.',bg:'navidad_bg',vid:'/v/v_navidad.mp4',ph:[['navidad_mujer','Mercados de Navidad'],['navidad_renos','Renos en la nieve, Laponia'],['navidad_nyc','Central Park nevado, Nueva York'],['navidad_puesto','Puestos con luces y dulces']],cta:'Reservar mi Navidad',q:{tipo:'navidad'}}
 ];
 const tbg=$('#tbg'),tct=$('#tct'),tfp=$('#tfp'),tth=$('#tth'),tcp=$('#tcp'),tabs=$('#ttabs'),tb=$('#colecciones');
-tbg.innerHTML=COL.map(c=>`<div>${c.vid?`<video class="vb" src="${c.vid}" poster="${im(c.bg)}" muted loop playsinline preload="none"></video>`:`<img src="${im(c.bg)}" alt="" loading="lazy" decoding="async">`}</div>`).join('');
+tbg.innerHTML=COL.map(c=>`<div>${c.vid?`<video class="vb" src="${c.vid}" data-poster="${im(c.bg)}" muted loop playsinline preload="none"></video>`:`<img src="${im(c.bg)}" alt="" loading="lazy" decoding="async">`}</div>`).join('');
 tct.innerHTML=COL.map((c,i)=>`<div class="pane" data-i="${i}"><p class="cap">${c.cap}</p><h3><span class="ln2"><span>${c.h}</span></span></h3><p>${c.p}</p>${c.pr?`<span class="pr"><small>Desde</small>${c.pr}</span>`:''}${c.href?`<a class="lk" href="#${c.href}">${c.cta} ${ARR}</a>`:`<button type="button" class="lk" data-q="${i}">${c.cta} ${ARR}</button>`}</div>`).join('');
 tabs.innerHTML=COL.map((c,i)=>`<button type="button" data-i="${i}"><i></i><small>0${i+1}</small><b>${c.k}</b></button>`).join('');
 $$('[data-q]',tct).forEach(b=>b.addEventListener('click',()=>quick({dest:null,destName:null,tipo:null,occ:null,...COL[+b.dataset.q].q})));
@@ -1563,8 +1563,10 @@ function catalog(){const fq=$('#fq'),fr=$('#fr'),fd=$('#fd'),fo=$('#fo'),fl=$('#
  [fq,fr,fd,fo].forEach(e=>e.addEventListener('input',()=>{n=24;run()}));fm.onclick=()=>{n+=24;run()};run()}
 
 /* menús con datos */
+/* miniaturas (160 px) para las fotos pequeñas del menú: w/t/ e img/t/ */
+const thumb=u=>/^\/?(w|img)\/[^/]+\.webp$/.test(u)?u.replace(/^(\/?)(w|img)\//,'$1$2/t/'):u;
 function menus(){
- $('#megaR').innerHTML=D.R.map(r=>`<a href="#r-${r.s}"><img loading="lazy" decoding="async" src="${r.c[0]?cImg(r.c[0]):regImg(r.s)}" alt="">${esc(rName(r.s))}</a>`).join('')+'<a class="all" href="#destinos">Ver todos los destinos →</a>';
+ $('#megaR').innerHTML=D.R.map(r=>`<a href="#r-${r.s}">${(u=>`<img loading="lazy" decoding="async" src="${thumb(u)}" data-full="${u}" onerror="if(this.getAttribute('src')!==this.dataset.full)this.src=this.dataset.full" alt="">`)(r.c[0]?cImg(r.c[0]):regImg(r.s))}${esc(rName(r.s))}</a>`).join('')+'<a class="all" href="#destinos">Ver todos los destinos →</a>';
  $('#megaT').innerHTML=D.T.map(t=>`<a href="#t-${t.s}">${esc(t.t)}</a>`).join('');
  $('#drR').innerHTML='<a href="#destinos">Todos los destinos</a>'+D.R.map(r=>`<a href="#r-${r.s}">${esc(rName(r.s))}</a>`).join('');
  $('#drT').innerHTML=D.T.map(t=>`<a href="#t-${t.s}">${esc(t.t)}</a>`).join('');
@@ -2171,10 +2173,12 @@ selSync();
 
 /* vídeos de la portada: solo se descargan cuando se ven (nunca en páginas interiores, donde la portada está oculta)
    y en móvil se usa la versión ligera */
-(()=>{const vs=$$('video[data-src]');if(!vs.length||!('IntersectionObserver' in window)){vs.forEach(v=>{v.src=v.dataset.src;v.autoplay=true});return}
+(()=>{const vs=$$('video[data-src]'),ps=$$('video[data-poster]');
+ if(!('IntersectionObserver' in window)){ps.forEach(v=>v.poster=v.dataset.poster);vs.forEach(v=>{v.src=v.dataset.src;v.autoplay=true});return}
  const pick=v=>(innerWidth<900&&v.dataset.srcM)||v.dataset.src;
- const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(!v.getAttribute('src'))v.src=pick(v);v.play().catch(()=>{})}else if(v.getAttribute('src'))v.pause()}),{rootMargin:'300px 0px'});
- vs.forEach(v=>io.observe(v))})();
+ const io=new IntersectionObserver(es=>es.forEach(e=>{const v=e.target;if(e.isIntersecting){if(v.dataset.poster&&!v.getAttribute('poster'))v.poster=v.dataset.poster;
+  if(v.dataset.src){if(!v.getAttribute('src'))v.src=pick(v);v.play().catch(()=>{})}}else if(v.dataset.src&&v.getAttribute('src'))v.pause()}),{rootMargin:'300px 0px'});
+ new Set([...vs,...ps]).forEach(v=>io.observe(v))})();
 </script>
 </body>
 </html>
